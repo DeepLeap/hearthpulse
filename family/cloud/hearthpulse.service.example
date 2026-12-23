@@ -1,0 +1,15 @@
+[Unit]
+Description=HearthPulse family quota cloud service
+After=network.target
+
+[Service]
+Type=simple
+User=hearth
+WorkingDirectory=/opt/hearthpulse
+EnvironmentFile=/opt/hearthpulse/.env
+ExecStart=/usr/bin/python3 /opt/hearthpulse/server.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

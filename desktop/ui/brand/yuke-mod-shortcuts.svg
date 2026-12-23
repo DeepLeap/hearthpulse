@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="键位速查">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#14B8A6"/>
+      <stop offset="100%" stop-color="#0F5F59"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E6F7F5"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.5"/>
+  <!-- 键帽底座阴影 -->
+  <rect x="11" y="16" width="42" height="36" rx="9" fill="#063B37" fill-opacity="0.38"/>
+  <!-- 主键帽顶面 -->
+  <rect x="11" y="12.5" width="42" height="35" rx="9" fill="url(#cap)"/>
+  <rect x="14.5" y="15.5" width="35" height="27" rx="6" fill="#F8FFFE" stroke="#CCFBF1" stroke-width="1"/>
+  <!-- ⌘ 符号 -->
+  <path d="M26 24.5a3 3 0 1 0-3 3h18a3 3 0 1 0-3-3v10a3 3 0 1 0 3-3H23a3 3 0 1 0 3 3z" fill="none" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

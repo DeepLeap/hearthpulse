@@ -1,0 +1,48 @@
+[package]
+name = "yuke-agent-pulse"
+version = "2.0.0"
+description = "与可 · 算力脉搏（Rust + Tauri v2 原生多引擎智能体速率微仪与用量大盘）"
+authors = ["Yuke"]
+edition = "2021"
+default-run = "YukeAgentPulse"
+
+[lib]
+name = "yuke_agent_pulse_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "YukeAgentPulse"
+path = "src/main.rs"
+
+[[bin]]
+name = "pulse-yasb"
+path = "src/bin/pulse_yasb.rs"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1"
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Networking_WinHttp",
+  "Win32_System_Memory",
+  "Win32_System_Threading",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

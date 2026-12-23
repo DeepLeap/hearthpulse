@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("yuke_agy_pulse_theme");
+        var isDark = saved === "dark";
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+        document.documentElement.classList.toggle("dark", isDark);
+        var m = document.querySelector('meta[name="color-scheme"]');
+        if (m) m.setAttribute("content", isDark ? "dark" : "light");
+      } catch (_) {}
+    })();
+  </script>
+  <title>Antigravity 算力脉搏</title>
+  <link rel="stylesheet" href="brand/yuke-tokens.css" />
+  <link rel="stylesheet" href="brand/yuke-brand-font.css" />
+  <link rel="stylesheet" href="brand/yuke-motion.css" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell" data-mode="expanded">
+    <!-- ==================== 收起态迷你胶囊（364 × 108） ==================== -->
+    <div id="view-collapsed" class="collapsed-capsule" data-drag-region hidden>
+      <div class="capsule-grid">
+        <div class="capsule-col-left">
+          <span class="micro-kicker" id="cap-left-label">近 5h 额度</span>
+          <div class="capsule-big-row tabular">
+            <strong id="cap-left-val">0</strong>
+            <span id="cap-left-unit">%</span>
+          </div>
+        </div>
+
+        <button type="button" class="pulse-ring-btn is-lg" id="btn-cap-expand" title="展开完整面板" aria-label="展开完整面板">
+          <i data-lucide="activity" aria-hidden="true"></i>
+        </button>
+
+        <div class="capsule-col-right">
+          <span class="micro-kicker" id="cap-right-label">近 7 天周额</span>
+          <strong class="capsule-cost tabular" id="cap-right-val">0%</strong>
+        </div>
+      </div>
+
+      <div class="capsule-bar-wrap">
+        <div class="tri-bar is-slim">
+          <div class="tri-seg is-cache" id="cap-seg-cache"></div>
+          <div class="tri-seg is-input" id="cap-seg-input"></div>
+          <div class="tri-seg is-output" id="cap-seg-output"></div>
+        </div>
+      </div>
+
+      <button type="button" class="cap-expand-btn" id="btn-expand-corner" title="展开微仪" aria-label="展开微仪">
+        <i data-lucide="chevron-down" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- ==================== 展开态精简微仪（364 × 564） ==================== -->
+    <div id="view-expanded" class="expanded-body">
+      <header class="app-header" data-drag-region>
+        <div class="brand-ident">
+          <img src="brand/yuke-icon-light.svg" class="brand-logo logo-light" alt="" />
+          <img src="brand/yuke-icon-dark.svg" class="brand-logo logo-dark" alt="" />
+          <span class="brand-sep" aria-hidden="true"></span>
+          <div class="brand-text">
+            <strong class="brand-name">Antigravity 脉搏</strong>
+            <span class="brand-sub" id="hdr-sources">正在读取本地日志...</span>
+          </div>
+        </div>
+
+        <div class="header-tools">
+          <button type="button" class="tool-btn has-badge" id="btn-family" title="查看整个家庭组用量" aria-label="查看整个家庭组用量">
+            <i data-lucide="users" aria-hidden="true"></i>
+            <span class="tool-badge" id="fam-badge" hidden></span>
+          </button>
+          <button type="button" class="tool-btn" id="btn-timeline" title="查看分时段用量明细" aria-label="查看分时段用量明细">
+            <i data-lucide="clock" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="tool-btn" id="btn-refresh" title="立即刷新并同步云端" aria-label="立即刷新并同步云端">
+            <i data-lucide="refresh-cw" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="tool-btn has-badge" id="btn-settings" title="外观、同步与软件更新" aria-label="外观、同步与软件更新">
+            <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+            <span class="tool-badge" id="set-badge" hidden></span>
+          </button>
+          <button type="button" class="tool-btn" id="btn-collapse" title="收起为迷你胶囊" aria-label="收起为迷你胶囊">
+            <i data-lucide="chevron-up" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="tool-btn" id="btn-hide" title="最小化到系统托盘" aria-label="最小化到系统托盘">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- 主面板 -->
+      <main id="pane-main" class="pane-body">
+        <!-- 家庭组公告横条（管理员发布后显示，点击查看全文） -->
+        <button type="button" class="ann-strip" id="ann-strip" title="查看家庭组公告全文" hidden>
+          <i data-lucide="megaphone" aria-hidden="true"></i>
+          <span class="ann-strip-text" id="ann-strip-text"></span>
+          <span class="ann-new-tag" id="ann-strip-new" hidden>新</span>
+        </button>
+
+        <!-- 新版本提示横条 -->
+        <button type="button" class="ann-strip upd-strip" id="upd-strip" title="查看更新内容并一键更新" hidden>
+          <i data-lucide="download" aria-hidden="true"></i>
+          <span class="ann-strip-text" id="upd-strip-text">发现新版本</span>
+          <span class="ann-new-tag">更新</span>
+        </button>
+        <!-- 全局周期选择条（默认 24 小时，联动折算额度与 Token 统计） -->
+        <div class="range-bar-wrap">
+          <div class="seg-group range-bar-seg" id="range-tabs">
+            <button type="button" class="seg-btn" data-range="h5">5h</button>
+            <button type="button" class="seg-btn is-active" data-range="h24">24h</button>
+            <button type="button" class="seg-btn" data-range="d7">7天</button>
+            <button type="button" class="seg-btn" data-range="d30">30天</button>
+            <button type="button" class="seg-btn" data-range="custom">自选</button>
+          </div>
+          <div id="custom-range-bar" class="custom-range-bar" hidden>
+            <input type="date" id="custom-start" class="date-input tabular" />
+            <span class="date-sep">至</span>
+            <input type="date" id="custom-end" class="date-input tabular" />
+          </div>
+        </div>
+
+        <!-- 1. 折算额度消耗区 -->
+        <section class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <i data-lucide="gauge" aria-hidden="true"></i>
+              <span class="panel-title">折算额度消耗</span>
+            </div>
+            <span class="mini-pill is-ok" id="quota-pill">Ultra 20x · 近 24h</span>
+          </div>
+          <div id="quota-list" class="quota-list">
+            <div class="quota-empty">正在核算本地 5 小时与周额度...</div>
+          </div>
+        </section>
+
+        <!-- 2. 消耗量统计区 -->
+        <section class="panel-card usage-card">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <i data-lucide="flame" aria-hidden="true"></i>
+              <span class="panel-title">Token 消耗统计</span>
+            </div>
+            <span class="mini-pill" id="u-range-pill">近 24 小时</span>
+          </div>
+
+          <div class="hero-row">
+            <div class="hero-main tabular">
+              <strong id="u-total-num">0</strong>
+              <span id="u-total-unit">tok</span>
+            </div>
+            <div class="hero-side tabular">
+              <span class="cost-pill" id="u-cost">$0.00</span>
+              <span class="req-sub" id="u-reqs">0 轮</span>
+            </div>
+          </div>
+
+          <div class="tri-wrap">
+            <div class="tri-bar">
+              <div class="tri-seg is-cache" id="u-seg-cache"></div>
+              <div class="tri-seg is-input" id="u-seg-input"></div>
+              <div class="tri-seg is-output" id="u-seg-output"></div>
+            </div>
+            <div class="tri-legend tabular">
+              <span class="leg-cache" id="u-leg-cache">缓存 0</span>
+              <span class="leg-input" id="u-leg-input">输入 0</span>
+              <span class="leg-output" id="u-leg-output">输出 0</span>
+            </div>
+          </div>
+
+          <div id="model-list" class="model-mini-list"></div>
+        </section>
+
+        <!-- 3. 底部透明云端同步条 -->
+        <button type="button" class="sync-strip" id="btn-sync-strip" title="点击查看家庭组同步详情与设置">
+          <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+          <span class="sync-text" id="sync-text">正在同步至家庭组云端...</span>
+          <span class="sync-name" id="sync-name">--</span>
+        </button>
+      </main>
+
+      <!-- 家庭组用量面板 -->
+      <section id="pane-family" class="pane-body" hidden>
+        <div class="seg-group range-bar-seg" id="fam-range-tabs">
+          <button type="button" class="seg-btn" data-fam-range="h5">5h</button>
+          <button type="button" class="seg-btn is-active" data-fam-range="h24">24h</button>
+          <button type="button" class="seg-btn" data-fam-range="today">今日</button>
+          <button type="button" class="seg-btn" data-fam-range="d7">7天</button>
+          <button type="button" class="seg-btn" data-fam-range="d30">30天</button>
+        </div>
+
+        <div id="fam-empty" class="panel-card" hidden>
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <i data-lucide="users" aria-hidden="true"></i>
+              <span class="panel-title">家庭组用量</span>
+            </div>
+          </div>
+          <div class="quota-empty" id="fam-empty-text">正在从家庭组云端拉取汇总...</div>
+        </div>
+
+        <div id="fam-content" class="fam-content">
+          <section class="panel-card ann-card" id="fam-ann-card" hidden>
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <i data-lucide="megaphone" aria-hidden="true"></i>
+                <span class="panel-title">家庭组公告</span>
+              </div>
+              <span class="mini-pill" id="fam-ann-time">--</span>
+            </div>
+            <div class="ann-body" id="fam-ann-body"></div>
+          </section>
+          <section class="panel-card">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <i data-lucide="users" aria-hidden="true"></i>
+                <span class="panel-title" id="fam-total-title">家庭合计 · 近 24 小时</span>
+              </div>
+              <span class="mini-pill is-ok" id="fam-online-pill">0 / 0 在线</span>
+            </div>
+            <div class="hero-row">
+              <div class="hero-main tabular">
+                <strong id="fam-total-num">0</strong>
+                <span id="fam-total-unit">tok</span>
+              </div>
+              <div class="hero-side tabular">
+                <span class="cost-pill" id="fam-total-cost">$0.00</span>
+                <span class="req-sub" id="fam-total-reqs">0 轮</span>
+              </div>
+            </div>
+            <div class="fam-pool-line tabular" id="fam-pool-line">Gemini $0.00 · Claude / GPT $0.00</div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <i data-lucide="list-ordered" aria-hidden="true"></i>
+                <span class="panel-title">成员用量排行</span>
+              </div>
+              <span class="mini-pill" id="fam-updated-pill">--</span>
+            </div>
+            <div id="fam-member-list" class="fam-member-list"></div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <i data-lucide="bar-chart-3" aria-hidden="true"></i>
+                <span class="panel-title">近 14 天家庭趋势</span>
+              </div>
+              <span class="mini-pill" id="fam-daily-sum">14 天 0</span>
+            </div>
+            <div id="fam-daily-bars" class="tl-hourly-bars fam-daily-bars"></div>
+            <div class="tl-hourly-axis tabular" id="fam-daily-axis"></div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <i data-lucide="cpu" aria-hidden="true"></i>
+                <span class="panel-title">近 7 天家庭主力模型</span>
+              </div>
+            </div>
+            <div id="fam-model-list" class="fam-model-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 时间明细面板 -->
+      <section id="pane-timeline" class="pane-body" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <i data-lucide="bar-chart-2" aria-hidden="true"></i>
+              <span class="panel-title">今日 24 小时分布</span>
+            </div>
+            <span class="mini-pill" id="tl-today-sum">今日 0</span>
+          </div>
+          <div id="tl-hourly-bars" class="tl-hourly-bars"></div>
+          <div class="tl-hourly-axis tabular">
+            <span>00时</span><span>06时</span><span>12时</span><span>18时</span><span>23时</span>
+          </div>
+        </div>
+
+        <div class="panel-card" style="flex:1;min-height:0;">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <i data-lucide="clock" aria-hidden="true"></i>
+              <span class="panel-title">近期分时段明细</span>
+            </div>
+            <button type="button" class="btn-outline-sm" style="height:22px;padding:0 8px;font-size:11px;" id="btn-tl-back">返回</button>
+          </div>
+          <div id="tl-slot-list" class="tl-slot-list"></div>
+        </div>
+      </section>
+
+      <!-- 设置面板 -->
+      <section id="pane-settings" class="pane-body settings-body" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <i data-lucide="download" aria-hidden="true"></i>
+              <span class="panel-title">软件更新</span>
+            </div>
+            <span class="mini-pill" id="upd-version-pill">v--</span>
+          </div>
+          <div class="upd-status" id="upd-status">已是最新版本</div>
+          <div class="upd-notes" id="upd-notes" hidden></div>
+          <div class="inline-form" id="upd-actions" hidden>
+            <button type="button" class="btn-primary-sm upd-btn" id="btn-apply-update">立即更新</button>
+          </div>
+          <div class="upd-msg" id="upd-msg"></div>
+        </div>
+
+        <div class="panel-card" id="join-card">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <i data-lucide="ticket" aria-hidden="true"></i>
+              <span class="panel-title" id="join-title">接入家庭组</span>
+            </div>
+            <button type="button" class="btn-outline-sm join-toggle" id="btn-join-toggle" hidden>更换家庭组</button>
+          </div>
+          <div class="set-row-col" id="join-form">
+            <label class="set-label" for="inp-invite">粘贴管理员发给你的邀请码（HP1. 开头）</label>
+            <div class="inline-form">
+              <input id="inp-invite" class="set-input" type="text" placeholder="HP1.xxxxxxxx" spellcheck="false" />
+              <button type="button" class="btn-primary-sm" id="btn-join">接入</button>
+            </div>
+            <div class="upd-msg" id="join-msg"></div>
+          </div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <i data-lucide="user" aria-hidden="true"></i>
+              <span class="panel-title">成员标识与云端同步</span>
+            </div>
+            <span class="mini-pill" id="set-sync-badge">同步中</span>
+          </div>
+
+          <div class="set-row-col">
+            <label class="set-label" for="inp-member-name">我的显示名称（家庭组内区分用）</label>
+            <div class="inline-form">
+              <input id="inp-member-name" class="set-input" type="text" maxlength="32" placeholder="例如：小明-笔记本" />
+              <button type="button" class="btn-primary-sm" id="btn-save-name">保存</button>
+            </div>
+          </div>
+
+          <div class="privacy-note">
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span>透明说明：本工具仅上报 Token 汇总数字与模型占比统计，绝不读取或上传任何对话正文、代码或文件路径。家庭组成员之间仅能看到彼此的显示名称与用量汇总。</span>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <i data-lucide="palette" aria-hidden="true"></i>
+              <span class="panel-title">外观与窗口</span>
+            </div>
+          </div>
+          <div class="set-line">
+            <span class="set-label">界面主题</span>
+            <div class="seg-group">
+              <button type="button" class="seg-btn" data-set-theme="light">浅色宣纸</button>
+              <button type="button" class="seg-btn" data-set-theme="dark">暗夜科研</button>
+            </div>
+          </div>
+          <div class="set-line">
+            <span class="set-label">窗口始终置顶</span>
+            <label class="switch">
+              <input type="checkbox" id="chk-on-top" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="about-line">与可插件交流 QQ 群 979656243 · 开源地址 github.com/DeepLeap/hearthpulse</div>
+
+        <div class="settings-footer">
+          <button type="button" class="btn-outline-sm" id="btn-back-main">返回面板</button>
+          <button type="button" class="btn-danger-sm" id="btn-quit-app">彻底退出</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="brand/vendor/lucide.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

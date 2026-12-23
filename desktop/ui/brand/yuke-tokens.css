@@ -1,0 +1,240 @@
+/* 与可 | YUKE 品牌统一设计变量（Concept 01-Geo · 高级暖白宣纸与通透浅灰体系）
+ * 单一真理源：D:\AI\APP\Yuke\yuke-brand-kit\yuke-tokens.css
+ * 同步命令：powershell -ExecutionPolicy Bypass -File D:\AI\APP\Yuke\yuke-brand-kit\sync-brand-kit.ps1
+ */
+
+:root {
+  color-scheme: light;
+
+  /* 品牌核心色（浅底宣纸默认 · 8% 唯一品牌竹青） */
+  --yuke-ink: #111827;
+  --yuke-accent: #0F766E;
+  --yuke-accent-hover: #0D5D56;
+  --yuke-accent-soft: #F0FDFA;
+  --yuke-accent-border: #99F6E4;
+  --yuke-accent-contrast: #FFFFFF;
+  --yuke-accent-rgb: 15, 118, 110;
+
+  /* 表面与中性色（90% 暖白宣纸画布与纯白卡片分层） */
+  --yuke-bg: #FAF9F6;
+  --yuke-canvas-bg: #FAF9F6;
+  --yuke-surface: #FFFFFF;
+  --yuke-card-bg: #FFFFFF;
+  --yuke-surface-alt: #F3F4F6;
+  --yuke-surface-hover: #F5F5F4;
+  --yuke-border: #E5E7EB;
+  --yuke-border-strong: #D1D5DB;
+
+  /* 文字层级 */
+  --yuke-text: #111827;
+  --yuke-text-secondary: #475569;
+  --yuke-text-muted: #64748B;
+
+  /* 浅暖灰通透侧边栏（默认浅色模式，告别深黑割裂感） */
+  --yuke-sidebar-bg: #F3F4F6;
+  --yuke-sidebar-surface: #F3F4F6;
+  --yuke-sidebar-header: #F3F4F6;
+  --yuke-sidebar-border: #E5E7EB;
+  --yuke-sidebar-text: #334155;
+  --yuke-sidebar-ink: #334155;
+  --yuke-sidebar-muted: #64748B;
+  --yuke-sidebar-hover: rgba(15, 23, 42, 0.045);
+  --yuke-sidebar-active-bg: rgba(15, 118, 110, 0.10);
+  --yuke-sidebar-active-text: #0F766E;
+  --yuke-sidebar-active-bar: #0F766E;
+
+  /* 顶栏与浮层毛玻璃表面 */
+  --yuke-topbar-glass: rgba(255, 255, 255, 0.80);
+  --yuke-popover-glass: rgba(255, 255, 255, 0.92);
+  --yuke-glass-border: rgba(229, 231, 235, 0.85);
+  --yuke-topbar-blur: blur(12px);
+
+  /* 语义状态色（2% 克制点缀） */
+  --yuke-success: #059669;
+  --yuke-success-soft: rgba(5, 150, 105, 0.10);
+  --yuke-warning: #D97706;
+  --yuke-warning-soft: rgba(217, 119, 6, 0.10);
+  --yuke-danger: #DC2626;
+  --yuke-danger-soft: rgba(220, 38, 38, 0.10);
+  --yuke-info: #0284C7;
+  --yuke-info-soft: rgba(2, 132, 199, 0.10);
+
+  /* 统一工作台壳层与控件尺码 */
+  --yuke-sidebar-width: 232px;
+  --yuke-sidebar-collapsed: 64px;
+  --yuke-header-height: 56px;
+  --yuke-page-pad-y: 20px;
+  --yuke-page-pad-x: 24px;
+  --yuke-gap: 16px;
+  --yuke-gap-sm: 10px;
+  --yuke-card-radius: 10px;
+  --yuke-card-pad: 16px 18px;
+  --yuke-control-radius: 6px;
+  --yuke-control-height: 34px;
+  --yuke-control-height-sm: 28px;
+
+  /* 字体与圆角尺度（正文全站统一微软雅黑，左上角模块名专用离线圆润品牌字，纯代码/日志用等宽） */
+  --yuke-font-sans: "Microsoft YaHei", "Microsoft YaHei UI", sans-serif;
+  --yuke-font-brand: "YukeBrandRound", "AlimamaFangYuanTiVF", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --yuke-font-mono: "JetBrains Mono", "Geist Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --yuke-radius-sm: 4px;
+  --yuke-radius-md: 6px;
+  --yuke-radius-lg: 10px;
+  --yuke-radius-xl: 14px;
+
+  /* 丝滑生产力动效曲线 */
+  --yuke-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --yuke-ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --yuke-ease-productive: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 多层柔和弥散阴影 */
+  --yuke-shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --yuke-shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.05), 0 4px 12px rgba(17, 24, 39, 0.04);
+  --yuke-shadow-md: 0 4px 12px rgba(17, 24, 39, 0.05), 0 12px 28px rgba(17, 24, 39, 0.07);
+  --yuke-shadow-lg: 0 10px 24px rgba(17, 24, 39, 0.07), 0 24px 48px rgba(17, 24, 39, 0.10);
+
+  /* 32x32 模数坐标底纹 */
+  --yuke-grid-line: rgba(17, 24, 39, 0.04);
+  --yuke-grid-cross: rgba(15, 118, 110, 0.16);
+}
+
+:root[data-theme="dark"],
+html.dark {
+  color-scheme: dark;
+
+  /* 品牌核心色（暗夜科研模式） */
+  --yuke-ink: #F8FAFC;
+  --yuke-accent: #2DD4BF;
+  --yuke-accent-hover: #14B8A6;
+  --yuke-accent-soft: rgba(45, 212, 191, 0.14);
+  --yuke-accent-border: rgba(45, 212, 191, 0.32);
+  --yuke-accent-contrast: #0F172A;
+  --yuke-accent-rgb: 45, 212, 191;
+
+  /* 表面与中性色 */
+  --yuke-bg: #0F172A;
+  --yuke-canvas-bg: #0F172A;
+  --yuke-surface: #1E293B;
+  --yuke-card-bg: #1E293B;
+  --yuke-surface-alt: #162033;
+  --yuke-surface-hover: #263348;
+  --yuke-border: #334155;
+  --yuke-border-strong: #475569;
+
+  /* 文字层级 */
+  --yuke-text: #F8FAFC;
+  --yuke-text-secondary: #CBD5E1;
+  --yuke-text-muted: #94A3B8;
+
+  /* 深岩暗夜侧边栏 */
+  --yuke-sidebar-bg: #0B1120;
+  --yuke-sidebar-surface: #0B1120;
+  --yuke-sidebar-header: #080D1A;
+  --yuke-sidebar-border: rgba(248, 250, 252, 0.08);
+  --yuke-sidebar-text: #CBD5E1;
+  --yuke-sidebar-ink: #CBD5E1;
+  --yuke-sidebar-muted: #94A3B8;
+  --yuke-sidebar-hover: rgba(248, 250, 252, 0.06);
+  --yuke-sidebar-active-bg: rgba(45, 212, 191, 0.14);
+  --yuke-sidebar-active-text: #5EEAD4;
+  --yuke-sidebar-active-bar: #2DD4BF;
+
+  /* 暗夜毛玻璃表面 */
+  --yuke-topbar-glass: rgba(15, 23, 42, 0.82);
+  --yuke-popover-glass: rgba(30, 41, 59, 0.92);
+  --yuke-glass-border: rgba(51, 65, 85, 0.72);
+
+  /* 暗夜语义色 */
+  --yuke-success: #34D399;
+  --yuke-success-soft: rgba(52, 211, 153, 0.14);
+  --yuke-warning: #FBBF24;
+  --yuke-warning-soft: rgba(251, 191, 36, 0.14);
+  --yuke-danger: #F87171;
+  --yuke-danger-soft: rgba(248, 113, 113, 0.14);
+  --yuke-info: #38BDF8;
+  --yuke-info-soft: rgba(56, 189, 248, 0.14);
+
+  /* 暗夜多层弥散阴影与坐标网格 */
+  --yuke-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --yuke-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.24), 0 6px 16px rgba(0, 0, 0, 0.22);
+  --yuke-shadow-md: 0 6px 16px rgba(0, 0, 0, 0.30), 0 16px 36px rgba(0, 0, 0, 0.32);
+  --yuke-shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.38), 0 28px 56px rgba(0, 0, 0, 0.42);
+  --yuke-grid-line: rgba(248, 250, 252, 0.04);
+  --yuke-grid-cross: rgba(45, 212, 191, 0.18);
+}
+
+/* 32x32 瑞士坐标模数底纹（仅限登录页或头部装饰，不用于高密度表格卡片底） */
+.yuke-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--yuke-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--yuke-grid-line) 1px, transparent 1px),
+    radial-gradient(circle at 0 0, var(--yuke-grid-cross) 1px, transparent 1.2px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+
+/* 常规 UI 数字与 KPI 统计数字：统一微软雅黑并启用等宽对齐（tabular-nums） */
+.yuke-mono,
+.yuke-kpi-num {
+  font-family: var(--yuke-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 真正的代码、路径与终端日志等宽块 */
+code,
+pre,
+kbd,
+samp,
+.yuke-code {
+  font-family: var(--yuke-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 科研元标签（带竹青前导短杠） */
+.yuke-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--yuke-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--yuke-accent);
+  line-height: 1.2;
+}
+
+.yuke-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--yuke-accent);
+}
+
+/* 亮暗双图标自动切换 */
+.yuke-logo-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .yuke-logo-light,
+html.dark .yuke-logo-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .yuke-logo-dark,
+html.dark .yuke-logo-dark {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

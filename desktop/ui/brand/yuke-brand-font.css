@@ -1,0 +1,10 @@
+/* 与可 | YUKE 左上角品牌模块专属圆润可变字体（离线阿里妈妈方圆体）
+ * 同步分发：由 sync-brand-kit.ps1 分发至各 Web 插件 brand/ 目录，避免 Vite 打包 CSS 时解析相对字体路径报错
+ */
+@font-face {
+  font-family: "YukeBrandRound";
+  src: url("./vendor/fonts/AlimamaFangYuanTiVF.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}

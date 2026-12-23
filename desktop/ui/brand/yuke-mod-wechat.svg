@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="微信工作台">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#14C486"/>
+      <stop offset="100%" stop-color="#058762"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <rect x="12" y="14.5" width="32.5" height="23.5" rx="6.5" fill="#FCFDFC"/>
+  <path d="M18.5 36.5L16 43.5L24.5 37.8Z" fill="#FCFDFC"/>
+  <rect x="18" y="21.5" width="20.5" height="2.4" rx="1.2" fill="#0F766E"/>
+  <rect x="18" y="26.5" width="16" height="2.4" rx="1.2" fill="#0F766E" fill-opacity="0.7"/>
+  <rect x="27.5" y="29.8" width="25.2" height="18.2" rx="5.2" fill="#E0FCF0"/>
+  <path d="M46.5 46.8L49.8 52L42 47.2Z" fill="#E0FCF0"/>
+  <circle cx="40.5" cy="38.8" r="4.8" fill="#0F766E"/>
+  <path d="M38.2 38.8L39.8 40.5L43 37" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

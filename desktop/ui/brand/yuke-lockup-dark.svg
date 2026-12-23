@@ -1,0 +1,17 @@
+<svg id="yuke-lockup-dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 64" role="img" aria-label="与可 | YUKE 暗底反白组合标志（含 -6% 辐照收缩补偿）">
+  <g id="layer-icon">
+    <g id="layer-primary" fill="#F8FAFC">
+      <path id="layer-trunk" d="M 22.74 39.49 H 30.26 V 55.76 H 22.74 Z"/>
+      <path id="layer-culm" d="M 22.74 36.51 V 32.00 A 42.24 42.24 0 0 0 15.19 7.89 L 19.96 11.39 A 25.76 25.76 0 0 1 30.26 32.00 V 36.51 Z"/>
+      <path id="layer-arm" d="M 33.24 21.61 L 40.96 8.24 H 49.18 L 33.24 35.85 Z"/>
+    </g>
+    <g id="layer-accent" fill="#2DD4BF">
+      <path id="layer-leaf" d="M 33.48 39.68 A 25.76 25.76 0 0 1 49.21 56.69 A 41.76 41.76 0 0 1 33.48 39.68 Z"/>
+    </g>
+  </g>
+  <g id="layer-wordmark">
+    <text x="64" y="32" dominant-baseline="central" fill="#F8FAFC" font-family="'Microsoft YaHei', 'Microsoft YaHei UI', sans-serif" font-size="28" font-weight="600" letter-spacing="0.08em">与可</text>
+    <line x1="136.75" y1="21" x2="136.75" y2="43" stroke="#334155" stroke-width="1.5"/>
+    <text x="152" y="32" dominant-baseline="central" fill="#94A3B8" font-family="'Microsoft YaHei', 'Microsoft YaHei UI', sans-serif" font-size="24" font-weight="500" letter-spacing="0.16em">YUKE</text>
+  </g>
+</svg>

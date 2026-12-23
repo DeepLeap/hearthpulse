@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="指针工坊">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#273142"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.28" r="0.55">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#glow)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  <circle cx="43.5" cy="19.5" r="5" fill="#F59E0B" fill-opacity="0.92"/>
+  <circle cx="43.5" cy="19.5" r="8.5" fill="none" stroke="#FBBF24" stroke-opacity="0.4" stroke-width="1.6"/>
+  <path d="M21 15.5L44.5 34.5L33.5 36.2L38.6 47.4L32.8 49.9L27.7 38.7L20.5 44.5Z" fill="#020617" fill-opacity="0.42" transform="translate(1.2 2.4)"/>
+  <path d="M21 15.5L44.5 34.5L33.5 36.2L38.6 47.4L32.8 49.9L27.7 38.7L20.5 44.5Z" fill="#0F172A" stroke="url(#rim)" stroke-width="3.6" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,952 @@
+/* 与可 | YUKE 共享生态样式规范库
+ * 依赖变量：yuke-tokens.css（90/8/2 配色纪律、暖白宣纸与浅暖灰通透侧栏、全站强制微软雅黑）
+ * 同步分发：由 sync-brand-kit.ps1 分发至各 Web 插件静态 brand/ 目录
+ */
+
+/* ==========================================================================
+   0. 全站字体强约束与基础画布兜底
+   ========================================================================== */
+html,
+body,
+button,
+input,
+select,
+textarea,
+table,
+th,
+td,
+.btn,
+.form-control,
+.form-select,
+.el-button,
+.el-input__inner,
+.el-menu-item,
+.el-card,
+.el-table,
+.el-tabs__item {
+  font-family: var(--yuke-font-sans);
+}
+
+body {
+  font-family: var(--yuke-font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  background-color: var(--yuke-bg, #FAF9F6);
+  color: var(--yuke-text, #111827);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code,
+pre,
+kbd,
+samp,
+.yuke-code {
+  font-family: var(--yuke-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 基础画布与字体排版兜底 */
+.yuke-app-shell {
+  min-height: 100vh;
+  display: flex;
+  background: var(--yuke-bg);
+  color: var(--yuke-text);
+  font-family: var(--yuke-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   1. 品牌锁止头（官方与可母标 SVG + 1px 细竖隔线 + 纯净模块中文名）
+   ========================================================================== */
+.yuke-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--yuke-text);
+  user-select: none;
+}
+
+.yuke-brand-lockup .yuke-brand-mark,
+.yuke-brand-lockup .yuke-logo-light,
+.yuke-brand-lockup .yuke-logo-dark {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.yuke-brand-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--yuke-border-strong);
+  flex-shrink: 0;
+}
+
+.yuke-brand-module {
+  font-family: var(--yuke-font-brand);
+  font-size: 18px;
+  font-weight: 700;
+  font-variation-settings: "wght" 700, "BEVL" 100;
+  letter-spacing: 0.03em;
+  color: var(--yuke-text);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yuke-brand-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.yuke-brand-sub {
+  font-family: var(--yuke-font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--yuke-text-muted);
+  line-height: 1.1;
+}
+
+/* ==========================================================================
+   2. 通透浅灰侧边栏（暗夜自动切回深岩暗夜侧栏）
+   ========================================================================== */
+.yuke-sidebar {
+  width: var(--yuke-sidebar-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--yuke-sidebar-bg);
+  color: var(--yuke-sidebar-text);
+  border-right: 1px solid var(--yuke-sidebar-border);
+  transition: width 220ms var(--yuke-ease-out), background-color 180ms ease, border-color 180ms ease;
+}
+
+.yuke-sidebar.is-collapsed {
+  width: var(--yuke-sidebar-collapsed);
+}
+
+.yuke-sidebar.is-collapsed .yuke-brand-divider,
+.yuke-sidebar.is-collapsed .yuke-brand-module,
+.yuke-sidebar.is-collapsed .yuke-brand-meta,
+.yuke-sidebar.is-collapsed .yuke-nav-label,
+.yuke-sidebar.is-collapsed .yuke-nav-group-title {
+  display: none;
+}
+
+.yuke-sidebar-header {
+  height: var(--yuke-header-height);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--yuke-sidebar-header);
+  border-bottom: 1px solid var(--yuke-sidebar-border);
+  flex-shrink: 0;
+}
+
+.yuke-sidebar.is-collapsed .yuke-sidebar-header {
+  justify-content: center;
+  padding: 0 8px;
+}
+
+.yuke-sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 0;
+}
+
+.yuke-nav-group-title {
+  padding: 8px 16px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--yuke-sidebar-muted);
+  text-transform: uppercase;
+}
+
+.yuke-nav-item {
+  position: relative;
+  height: 38px;
+  margin: 2px 8px;
+  padding: 0 10px;
+  border-radius: var(--yuke-control-radius);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--yuke-sidebar-text);
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: calc(100% - 16px);
+  text-align: left;
+  transition:
+    background-color 140ms var(--yuke-ease-out),
+    color 140ms var(--yuke-ease-out);
+}
+
+.yuke-nav-item:hover {
+  background: var(--yuke-sidebar-hover);
+  color: var(--yuke-text);
+}
+
+.yuke-nav-item.is-active {
+  background: var(--yuke-sidebar-active-bg);
+  color: var(--yuke-sidebar-active-text);
+  font-weight: 600;
+}
+
+.yuke-nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--yuke-sidebar-active-bar);
+}
+
+.yuke-sidebar-footer {
+  padding: 10px 8px 12px;
+  border-top: 1px solid var(--yuke-sidebar-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   3. 毛玻璃顶栏与主工作区
+   ========================================================================== */
+.yuke-main-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.yuke-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--yuke-header-height);
+  padding: 0 var(--yuke-page-pad-x);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--yuke-topbar-glass);
+  backdrop-filter: var(--yuke-topbar-blur);
+  -webkit-backdrop-filter: var(--yuke-topbar-blur);
+  border-bottom: 1px solid var(--yuke-border);
+}
+
+.yuke-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.yuke-topbar-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--yuke-text);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yuke-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.yuke-workspace {
+  flex: 1;
+  padding: var(--yuke-page-pad-y) var(--yuke-page-pad-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--yuke-gap);
+}
+
+/* 嵌套在 iframe 中自动隐藏重复顶栏与侧栏 */
+.is-embedded .yuke-topbar,
+.is-embedded .yuke-sidebar,
+.is-embedded .yuke-wb-sidebar {
+  display: none !important;
+}
+
+.is-embedded .yuke-wb-main {
+  margin-left: 0 !important;
+}
+
+/* ==========================================================================
+   3B. 闲鱼同款「黄金双栏工作台壳层」标准类（一类 Web 综合工作台统一规范）
+   ========================================================================== */
+.yuke-wb-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: var(--yuke-sidebar-width, 232px);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  background: var(--yuke-sidebar-bg, #F3F4F6);
+  color: var(--yuke-sidebar-text, #334155);
+  border-right: 1px solid var(--yuke-sidebar-border, #E5E7EB);
+  box-sizing: border-box;
+  transition:
+    width 220ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 220ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 180ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 180ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.yuke-wb-sidebar.is-collapsed {
+  width: var(--yuke-sidebar-collapsed, 64px);
+}
+
+.yuke-wb-sidebar-header {
+  height: var(--yuke-header-height, 56px);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  background: var(--yuke-sidebar-header, #F3F4F6);
+  border-bottom: 1px solid var(--yuke-sidebar-border, #E5E7EB);
+  box-sizing: border-box;
+}
+
+.yuke-wb-sidebar.is-collapsed .yuke-wb-sidebar-header {
+  justify-content: center;
+  padding: 0 8px;
+}
+
+.yuke-wb-sidebar.is-collapsed .yuke-brand-divider,
+.yuke-wb-sidebar.is-collapsed .yuke-brand-module,
+.yuke-wb-sidebar.is-collapsed .yuke-brand-meta,
+.yuke-wb-sidebar.is-collapsed .yuke-wb-theme-btn,
+.yuke-wb-sidebar.is-collapsed .yuke-wb-nav-label,
+.yuke-wb-sidebar.is-collapsed .yuke-wb-nav-item > span,
+.yuke-wb-sidebar.is-collapsed .yuke-wb-nav-divider,
+.yuke-wb-sidebar.is-collapsed .yuke-wb-collapse-btn > span,
+.yuke-wb-sidebar.is-collapsed .yuke-wb-collapse-btn .yuke-wb-collapse-label {
+  display: none;
+}
+
+.yuke-wb-sidebar.is-collapsed .yuke-brand-lockup {
+  justify-content: center;
+}
+
+.yuke-wb-theme-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: var(--yuke-control-radius, 6px);
+  border: 1px solid var(--yuke-border, #E5E7EB);
+  background: var(--yuke-surface, #FFFFFF);
+  color: var(--yuke-sidebar-text, #334155);
+  box-shadow: var(--yuke-shadow-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 140ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    color 140ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 110ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.yuke-wb-theme-btn:hover {
+  background: var(--yuke-surface-hover, #F5F5F4);
+  border-color: var(--yuke-border-strong, #D1D5DB);
+  color: var(--yuke-text, #111827);
+}
+
+.yuke-wb-theme-btn:active {
+  transform: scale(0.96);
+}
+
+.yuke-wb-theme-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.75;
+}
+
+.yuke-wb-nav {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.yuke-wb-nav-divider {
+  padding: 10px 16px 4px;
+  margin-top: 6px;
+  border-top: 1px solid var(--yuke-sidebar-border, #E5E7EB);
+  font-family: var(--yuke-font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--yuke-sidebar-muted, #64748B);
+  line-height: 1.3;
+  user-select: none;
+}
+
+.yuke-wb-nav-divider:first-child {
+  margin-top: 0;
+  border-top: none;
+}
+
+.yuke-wb-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 16px);
+  height: 38px;
+  margin: 2px 8px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--yuke-control-radius, 6px);
+  background: transparent;
+  color: var(--yuke-sidebar-text, #334155);
+  font-family: var(--yuke-font-sans);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  white-space: nowrap;
+  transition:
+    background-color 140ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    color 140ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.yuke-wb-nav-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: transparent;
+  transition: background-color 140ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.yuke-wb-nav-item:hover {
+  background: var(--yuke-sidebar-hover, rgba(15, 23, 42, 0.045));
+  color: var(--yuke-text, #111827);
+}
+
+.yuke-wb-nav-item.is-active,
+.yuke-wb-nav-item.active {
+  background: var(--yuke-sidebar-active-bg, rgba(15, 118, 110, 0.10));
+  color: var(--yuke-sidebar-active-text, #0F766E);
+  font-weight: 700;
+}
+
+.yuke-wb-nav-item.is-active::before,
+.yuke-wb-nav-item.active::before {
+  background: var(--yuke-sidebar-active-bar, #0F766E);
+}
+
+.yuke-wb-sidebar.is-collapsed .yuke-wb-nav-item {
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+}
+
+.yuke-wb-sidebar-footer {
+  padding: 10px 8px 12px;
+  border-top: 1px solid var(--yuke-sidebar-border, #E5E7EB);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.yuke-wb-collapse-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--yuke-control-radius, 6px);
+  border: 1px solid var(--yuke-border, #E5E7EB);
+  background: var(--yuke-surface, #FFFFFF);
+  color: var(--yuke-sidebar-text, #334155);
+  font-family: var(--yuke-font-sans);
+  font-size: 12.5px;
+  font-weight: 400;
+  box-shadow: var(--yuke-shadow-xs);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    background-color 140ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 140ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    color 140ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 110ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.yuke-wb-collapse-btn:hover {
+  background: var(--yuke-surface-hover, #F5F5F4);
+  border-color: var(--yuke-border-strong, #D1D5DB);
+  color: var(--yuke-text, #111827);
+}
+
+.yuke-wb-collapse-btn:active {
+  transform: scale(0.98);
+}
+
+.yuke-wb-collapse-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.75;
+  flex-shrink: 0;
+  transition: transform 220ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.yuke-wb-sidebar.is-collapsed .yuke-wb-collapse-btn {
+  justify-content: center;
+  padding: 0;
+}
+
+.yuke-wb-sidebar.is-collapsed .yuke-wb-collapse-btn svg {
+  transform: rotate(180deg);
+}
+
+.yuke-wb-main {
+  margin-left: var(--yuke-sidebar-width, 232px);
+  min-height: 100vh;
+  min-width: 0;
+  padding: var(--yuke-page-pad-y, 20px) var(--yuke-page-pad-x, 24px);
+  background: var(--yuke-bg, #FAF9F6);
+  box-sizing: border-box;
+  transition:
+    margin-left 220ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 180ms var(--yuke-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.yuke-wb-sidebar.is-collapsed + .yuke-wb-main,
+.yuke-wb-sidebar.is-collapsed ~ .yuke-wb-main,
+body.sidebar-collapsed .yuke-wb-main,
+body.is-sidebar-collapsed .yuke-wb-main {
+  margin-left: var(--yuke-sidebar-collapsed, 64px);
+}
+
+/* 闲鱼中枢同款右侧页面头（底部 1px 分隔线，左侧图标+标题+副标题，右侧状态药丸与操作组） */
+.yuke-content-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--yuke-border, #E5E7EB);
+}
+
+.yuke-content-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.yuke-content-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--yuke-font-sans);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--yuke-text, #111827);
+}
+
+.yuke-content-title svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+  color: var(--yuke-accent, #0F766E);
+  flex-shrink: 0;
+}
+
+.yuke-content-subtitle {
+  margin: 0;
+  font-family: var(--yuke-font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--yuke-text-muted, #64748B);
+}
+
+.yuke-content-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.yuke-local-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--yuke-accent-soft, #F0FDFA);
+  color: var(--yuke-accent, #0F766E);
+  border: 1px solid var(--yuke-accent-border, #99F6E4);
+  font-family: var(--yuke-font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.yuke-local-pill svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.75;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .yuke-wb-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .yuke-wb-sidebar.is-mobile-open {
+    transform: translateX(0);
+  }
+
+  .yuke-wb-main,
+  .yuke-wb-sidebar.is-collapsed + .yuke-wb-main,
+  .yuke-wb-sidebar.is-collapsed ~ .yuke-wb-main,
+  body.sidebar-collapsed .yuke-wb-main,
+  body.is-sidebar-collapsed .yuke-wb-main {
+    margin-left: 0;
+    padding: 16px;
+  }
+}
+
+/* ==========================================================================
+   4. 分层微抬升卡片与排版
+   ========================================================================== */
+.yuke-card {
+  background: var(--yuke-surface);
+  border: 1px solid var(--yuke-border);
+  border-radius: var(--yuke-card-radius);
+  padding: var(--yuke-card-pad);
+  box-shadow: var(--yuke-shadow-xs);
+  transition:
+    border-color 180ms var(--yuke-ease-out),
+    box-shadow 180ms var(--yuke-ease-out),
+    transform 180ms var(--yuke-ease-out);
+}
+
+.yuke-card-interactive:hover {
+  border-color: var(--yuke-border-strong);
+  box-shadow: var(--yuke-shadow-sm);
+}
+
+.yuke-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.yuke-card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--yuke-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.yuke-card-subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--yuke-text-muted);
+}
+
+/* ==========================================================================
+   5. 标准控件：主次按钮、输入框、胶囊标签
+   ========================================================================== */
+.yuke-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--yuke-control-height);
+  padding: 0 13px;
+  border-radius: var(--yuke-control-radius);
+  font-family: var(--yuke-font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid var(--yuke-border);
+  background: var(--yuke-surface);
+  color: var(--yuke-text);
+  box-shadow: var(--yuke-shadow-xs);
+  transition:
+    background-color 140ms var(--yuke-ease-out),
+    border-color 140ms var(--yuke-ease-out),
+    color 140ms var(--yuke-ease-out),
+    box-shadow 140ms var(--yuke-ease-out),
+    transform 100ms var(--yuke-ease-out);
+}
+
+.yuke-btn:hover:not(:disabled) {
+  background: var(--yuke-surface-hover);
+  border-color: var(--yuke-border-strong);
+}
+
+.yuke-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.yuke-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.yuke-btn-sm {
+  height: var(--yuke-control-height-sm);
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.yuke-btn-primary {
+  background: var(--yuke-accent);
+  border-color: var(--yuke-accent);
+  color: var(--yuke-accent-contrast);
+  font-weight: 700;
+}
+
+.yuke-btn-primary:hover:not(:disabled) {
+  background: var(--yuke-accent-hover);
+  border-color: var(--yuke-accent-hover);
+}
+
+.yuke-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--yuke-text-secondary);
+}
+
+.yuke-btn-ghost:hover:not(:disabled) {
+  background: var(--yuke-surface-alt);
+  border-color: transparent;
+  color: var(--yuke-text);
+}
+
+.yuke-btn-danger {
+  background: var(--yuke-surface);
+  border-color: var(--yuke-border);
+  color: var(--yuke-danger);
+}
+
+.yuke-btn-danger:hover:not(:disabled) {
+  background: var(--yuke-danger-soft);
+  border-color: var(--yuke-danger);
+}
+
+.yuke-input,
+.yuke-select {
+  height: var(--yuke-control-height);
+  padding: 0 10px;
+  border-radius: var(--yuke-control-radius);
+  border: 1px solid var(--yuke-border);
+  background: var(--yuke-surface);
+  color: var(--yuke-text);
+  font-family: var(--yuke-font-sans);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 140ms var(--yuke-ease-out), box-shadow 140ms var(--yuke-ease-out);
+}
+
+.yuke-input:focus,
+.yuke-select:focus {
+  border-color: var(--yuke-accent);
+  box-shadow: 0 0 0 3px rgba(var(--yuke-accent-rgb), 0.14);
+}
+
+/* 胶囊标签（严守 90/8/2：默认中性浅灰 + 细边框；仅语义小圆点表达状态） */
+.yuke-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  background: var(--yuke-surface-alt);
+  border: 1px solid var(--yuke-border);
+  color: var(--yuke-text-secondary);
+  white-space: nowrap;
+}
+
+.yuke-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--yuke-text-muted);
+  flex-shrink: 0;
+}
+
+.yuke-pill.is-accent {
+  background: var(--yuke-accent-soft);
+  border-color: var(--yuke-accent-border);
+  color: var(--yuke-accent);
+}
+.yuke-pill.is-accent .yuke-pill-dot { background: var(--yuke-accent); }
+
+.yuke-pill.is-success {
+  background: var(--yuke-success-soft);
+  border-color: transparent;
+  color: var(--yuke-success);
+}
+.yuke-pill.is-success .yuke-pill-dot { background: var(--yuke-success); }
+
+.yuke-pill.is-warning {
+  background: var(--yuke-warning-soft);
+  border-color: transparent;
+  color: var(--yuke-warning);
+}
+.yuke-pill.is-warning .yuke-pill-dot { background: var(--yuke-warning); }
+
+.yuke-pill.is-danger {
+  background: var(--yuke-danger-soft);
+  border-color: transparent;
+  color: var(--yuke-danger);
+}
+.yuke-pill.is-danger .yuke-pill-dot { background: var(--yuke-danger); }
+
+.yuke-pill.is-info {
+  background: var(--yuke-info-soft);
+  border-color: transparent;
+  color: var(--yuke-info);
+}
+.yuke-pill.is-info .yuke-pill-dot { background: var(--yuke-info); }
+
+/* ==========================================================================
+   6. 科研数据表格与单色线性图标规范
+   ========================================================================== */
+.yuke-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.yuke-table th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--yuke-text-muted);
+  background: var(--yuke-surface-alt);
+  border-bottom: 1px solid var(--yuke-border);
+  white-space: nowrap;
+}
+
+.yuke-table td {
+  padding: 11px 12px;
+  color: var(--yuke-text);
+  border-bottom: 1px solid var(--yuke-border);
+  vertical-align: middle;
+}
+
+.yuke-table tbody tr {
+  transition: background-color 120ms var(--yuke-ease-out);
+}
+
+.yuke-table tbody tr:hover {
+  background: var(--yuke-surface-hover);
+}
+
+.yuke-icon,
+.yuke-btn svg,
+.yuke-nav-item svg,
+.yuke-wb-nav-item svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.75;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   7. 精修滚动条
+   ========================================================================== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb,
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.24);
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb:hover,
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.42);
+}

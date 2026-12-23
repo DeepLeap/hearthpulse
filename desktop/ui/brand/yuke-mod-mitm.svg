@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="与可 · 土区抓包">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#111827"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="#F8FAFC" stroke-opacity="0.12" stroke-width="1.5"/>
+  <!-- 正交六边形网络盾 + 竹青节点 -->
+  <polygon points="32,12 48,21 48,43 32,52 16,43 16,21" fill="none" stroke="#F8FAFC" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M23 32H41M32 23V41" stroke="#2DD4BF" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="4.2" fill="#111827" stroke="#2DD4BF" stroke-width="2.6"/>
+</svg>

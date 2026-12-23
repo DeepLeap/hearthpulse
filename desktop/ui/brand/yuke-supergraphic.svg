@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <pattern id="yuke-grid-32" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#111827" stroke-opacity="0.06" stroke-width="0.75"></path>
+      <path d="M 30 0 H 34 M 32 -2 V 2 M -2 0 H 2 M 0 -2 V 2" fill="none" stroke="#0F766E" stroke-opacity="0.22" stroke-width="0.75"></path>
+    </pattern>
+  </defs>
+  <rect width="128" height="128" fill="#F8FAFC"></rect>
+  <rect width="128" height="128" fill="url(#yuke-grid-32)"></rect>
+  <g fill="none" stroke="#0F766E" stroke-opacity="0.10" stroke-width="0.8">
+    <circle cx="-19.5" cy="64" r="84"></circle>
+    <circle cx="28.5" cy="64" r="52"></circle>
+    <line x1="63.5" y1="0" x2="63.5" y2="128" stroke-dasharray="3 3"></line>
+    <line x1="0" y1="76" x2="128" y2="76" stroke-dasharray="3 3"></line>
+    <line x1="63.5" y1="76" x2="107.4" y2="0"></line>
+  </g>
+</svg>

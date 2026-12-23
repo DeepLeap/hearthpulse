@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="与可 · 闲鱼中枢">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#111827"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="#F8FAFC" stroke-opacity="0.12" stroke-width="1.5"/>
+  <!-- 极简行情坐标桥 -->
+  <path d="M14 44H50" stroke="#F8FAFC" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round"/>
+  <path d="M15 39L26 27L35 33L47 19" fill="none" stroke="#F8FAFC" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 19H47V26" fill="none" stroke="#F8FAFC" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 竹青核心脉冲节点 -->
+  <circle cx="26" cy="27" r="3.6" fill="#111827" stroke="#2DD4BF" stroke-width="2.6"/>
+  <circle cx="47" cy="19" r="3.8" fill="#2DD4BF"/>
+</svg>

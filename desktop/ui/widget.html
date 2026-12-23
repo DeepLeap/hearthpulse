@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("yuke_agent_pulse_theme");
+        var isDark = saved === "dark";
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+        document.documentElement.classList.toggle("dark", isDark);
+        var m = document.querySelector('meta[name="color-scheme"]');
+        if (m) m.setAttribute("content", isDark ? "dark" : "light");
+      } catch (_) {}
+    })();
+  </script>
+  <title>算力脉搏</title>
+  <link rel="stylesheet" href="brand/yuke-tokens.css">
+  <link rel="stylesheet" href="brand/yuke-brand-font.css">
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div id="widget-shell" class="widget-shell" data-mode="expanded" data-active="false" data-stalled="false">
+    <!-- ==================== 收起态：352 × 104 极简速率胶囊 ==================== -->
+    <div id="view-collapsed" class="collapsed-capsule" data-drag-region hidden>
+      <div class="capsule-grid">
+        <div class="capsule-col-left">
+          <span class="micro-kicker">实时速率</span>
+          <div class="capsule-big-row tabular">
+            <strong id="cap-tps">0.0</strong>
+            <span>tok/s</span>
+          </div>
+        </div>
+
+        <button type="button" class="pulse-ring-btn" id="btn-cap-center" title="打开用量大盘">
+          <i data-lucide="activity" aria-hidden="true"></i>
+        </button>
+
+        <div class="capsule-col-right">
+          <span class="micro-kicker">今日账单</span>
+          <strong class="capsule-cost tabular" id="cap-cost">$0.00</strong>
+        </div>
+      </div>
+
+      <button type="button" class="cap-expand-btn" id="btn-expand" title="展开微仪" aria-label="展开微仪">
+        <i data-lucide="chevron-down" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- ==================== 展开态：352 × 340 实时算力码表 ==================== -->
+    <div id="view-expanded" class="expanded-body">
+      <header class="widget-header" data-drag-region>
+        <div class="header-ident">
+          <span class="status-dot" id="hdr-dot" aria-hidden="true"></span>
+          <div class="header-text">
+            <strong class="header-title">算力脉搏</strong>
+            <span class="header-sub" id="hdr-sub">全引擎待命</span>
+          </div>
+        </div>
+
+        <div class="header-tools">
+          <button type="button" class="round-tool-btn" id="btn-open-dashboard" title="打开大盘" aria-label="打开大盘">
+            <i data-lucide="bar-chart-3" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="round-tool-btn" id="btn-collapse" title="收起胶囊" aria-label="收起胶囊">
+            <i data-lucide="chevron-up" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="round-tool-btn" id="btn-hide" title="关闭并释放内存" aria-label="关闭">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="widget-main">
+        <!-- 核心大号实时速率 -->
+        <div class="speed-hero">
+          <div class="speed-row tabular">
+            <strong id="w-tps-num">0.0</strong>
+            <span>tok/s</span>
+          </div>
+          <div class="speed-sub" id="w-tps-sub">全本机引擎实时监测</div>
+        </div>
+
+        <!-- 20 秒平滑实时波形曲线 -->
+        <div class="wave-card">
+          <svg id="trend-svg" viewBox="0 0 296 96" preserveAspectRatio="none" role="img" aria-label="20秒实时速率曲线"></svg>
+        </div>
+
+        <!-- 底部极简双栏：今日 Token ｜ 今日账单 -->
+        <button type="button" class="today-strip" id="btn-strip-dashboard" title="点击打开完整用量大盘">
+          <div class="today-cell">
+            <span class="today-label">今日 Token</span>
+            <strong class="today-val tabular" id="w-today-tok">0</strong>
+          </div>
+          <span class="today-divider" aria-hidden="true"></span>
+          <div class="today-cell is-right">
+            <span class="today-label">今日账单</span>
+            <strong class="today-val tabular" id="w-today-cost">$0.00</strong>
+          </div>
+        </button>
+      </main>
+    </div>
+  </div>
+
+  <script src="brand/vendor/lucide.min.js"></script>
+  <script src="widget.js"></script>
+</body>
+</html>

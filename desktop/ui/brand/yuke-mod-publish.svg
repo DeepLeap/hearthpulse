@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="与可 · 多端发布">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#111827"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="#F8FAFC" stroke-opacity="0.12" stroke-width="1.5"/>
+  <!-- 三端矢量分发束 -->
+  <path d="M14 48V24C14 20.686 16.686 18 20 18H44" fill="none" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round"/>
+  <path d="M37 12L46 18L37 24" fill="none" stroke="#F8FAFC" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25 32H47M41 27L48 32L41 37" fill="none" stroke="#2DD4BF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25 44H41" stroke="#F8FAFC" stroke-opacity="0.55" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="14" cy="48" r="3.6" fill="#2DD4BF"/>
+</svg>

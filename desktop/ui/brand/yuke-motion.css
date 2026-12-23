@@ -1,0 +1,148 @@
+/* 与可 | YUKE 统一丝滑微动效库
+ * 设计参考：Emil Kowalski & Jakub Krehel 生产力微动效准则
+ * 原则：克制、跟手、仅走 GPU 合成属性（transform + opacity），不遮挡高频操作
+ */
+
+:root {
+  --yuke-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --yuke-ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --yuke-ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --yuke-duration-fast: 140ms;
+  --yuke-duration-base: 200ms;
+  --yuke-duration-panel: 240ms;
+}
+
+/* 1. 视图 / Tab 切换淡入微升（180–240ms，纯 GPU 合成） */
+@keyframes yuke-fade-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.yuke-fade-slide-in,
+.yuke-view-enter {
+  animation: yuke-fade-slide-in 210ms var(--yuke-ease-out) both;
+}
+
+/* 2. 弹窗 / 浮层缩放淡入 */
+@keyframes yuke-modal-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.yuke-modal-enter,
+.yuke-popover-enter {
+  animation: yuke-modal-pop 200ms var(--yuke-ease-out) both;
+  transform-origin: center bottom;
+}
+
+/* 3. 抽屉侧滑进入 */
+@keyframes yuke-drawer-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.yuke-drawer-enter {
+  animation: yuke-drawer-slide-in 220ms var(--yuke-ease-out) both;
+}
+
+/* 4. 卡片柔光微浮升 */
+.yuke-card-lift {
+  transition:
+    transform var(--yuke-duration-base) var(--yuke-ease-out),
+    box-shadow var(--yuke-duration-base) var(--yuke-ease-out),
+    border-color var(--yuke-duration-fast) var(--yuke-ease-out);
+}
+
+.yuke-card-lift:hover {
+  transform: translate3d(0, -1.5px, 0);
+  box-shadow: var(--yuke-shadow-md);
+  border-color: var(--yuke-border-strong);
+}
+
+/* 5. 按钮与可点击胶囊按压微缩反馈 */
+.yuke-press,
+.yuke-btn {
+  transition:
+    transform 110ms var(--yuke-ease-out),
+    background-color var(--yuke-duration-fast) var(--yuke-ease-out),
+    border-color var(--yuke-duration-fast) var(--yuke-ease-out),
+    color var(--yuke-duration-fast) var(--yuke-ease-out),
+    box-shadow var(--yuke-duration-fast) var(--yuke-ease-out);
+}
+
+.yuke-press:active:not(:disabled),
+.yuke-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* 6. 侧栏宽度与菜单指示滑块平滑过渡 */
+.yuke-sidebar-transition {
+  transition:
+    width 220ms var(--yuke-ease-out),
+    background-color 180ms var(--yuke-ease-out),
+    border-color 180ms var(--yuke-ease-out);
+}
+
+.yuke-nav-indicator-transition {
+  transition:
+    transform var(--yuke-duration-base) var(--yuke-ease-spring),
+    height var(--yuke-duration-fast) var(--yuke-ease-out),
+    opacity var(--yuke-duration-fast) var(--yuke-ease-out);
+}
+
+/* 7. 主题切换平滑色彩过渡（仅作用于顶层壳体，不拖慢高频图表） */
+.yuke-theme-transition {
+  transition:
+    background-color 180ms var(--yuke-ease-out),
+    color 180ms var(--yuke-ease-out),
+    border-color 180ms var(--yuke-ease-out);
+}
+
+/* 8. 列表项交错微升（最多支持前 6 项轻微错峰，避免长列表拖沓） */
+.yuke-stagger > * {
+  animation: yuke-fade-slide-in 200ms var(--yuke-ease-out) both;
+}
+.yuke-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.yuke-stagger > *:nth-child(2) { animation-delay: 24ms; }
+.yuke-stagger > *:nth-child(3) { animation-delay: 48ms; }
+.yuke-stagger > *:nth-child(4) { animation-delay: 72ms; }
+.yuke-stagger > *:nth-child(5) { animation-delay: 96ms; }
+.yuke-stagger > *:nth-child(6) { animation-delay: 120ms; }
+
+/* 强制无障碍动效完全降级规则 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .yuke-card-lift:hover,
+  .yuke-press:active:not(:disabled),
+  .yuke-btn:active:not(:disabled) {
+    transform: none !important;
+  }
+}

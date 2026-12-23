@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("yuke_agent_pulse_theme");
+        var isDark = saved === "dark";
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+        document.documentElement.classList.toggle("dark", isDark);
+        var m = document.querySelector('meta[name="color-scheme"]');
+        if (m) m.setAttribute("content", isDark ? "dark" : "light");
+      } catch (_) {}
+    })();
+  </script>
+  <title>算力脉搏 · 用量与速度大盘</title>
+  <link rel="stylesheet" href="brand/yuke-tokens.css">
+  <link rel="stylesheet" href="brand/yuke-brand-font.css">
+  <link rel="stylesheet" href="brand/yuke-ecosystem.css">
+  <link rel="stylesheet" href="brand/yuke-motion.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <aside class="yuke-wb-sidebar" id="sidebar" aria-label="主导航">
+    <div class="yuke-wb-sidebar-header">
+      <div class="yuke-brand-lockup">
+        <img class="yuke-logo-light" src="brand/yuke-icon-light.svg" alt="与可">
+        <img class="yuke-logo-dark" src="brand/yuke-icon-dark.svg" alt="与可">
+        <span class="yuke-brand-divider" aria-hidden="true"></span>
+        <span class="yuke-brand-module">算力脉搏</span>
+      </div>
+      <button type="button" class="yuke-wb-theme-btn" id="btn-theme" title="切换明暗主题" aria-label="切换明暗主题">
+        <i data-lucide="moon" class="theme-icon-light"></i>
+        <i data-lucide="sun" class="theme-icon-dark"></i>
+      </button>
+    </div>
+
+    <nav class="yuke-wb-nav">
+      <button type="button" class="yuke-wb-nav-item is-active" data-view="usage">
+        <i data-lucide="bar-chart-3"></i>
+        <span class="yuke-wb-nav-label">用量统计</span>
+      </button>
+      <button type="button" class="yuke-wb-nav-item" data-view="live">
+        <i data-lucide="activity"></i>
+        <span class="yuke-wb-nav-label">实时脉搏</span>
+        <span class="nav-live-badge tabular" id="nav-active-badge" hidden>0</span>
+      </button>
+      <button type="button" class="yuke-wb-nav-item" data-view="ledger">
+        <i data-lucide="list-filter"></i>
+        <span class="yuke-wb-nav-label">请求明细</span>
+      </button>
+      <button type="button" class="yuke-wb-nav-item" data-view="family">
+        <i data-lucide="users"></i>
+        <span class="yuke-wb-nav-label">家庭组</span>
+        <span class="nav-family-badge tabular" id="nav-family-badge" hidden>0</span>
+      </button>
+      <div class="yuke-wb-nav-divider">配置基准</div>
+      <button type="button" class="yuke-wb-nav-item" data-view="pricing">
+        <i data-lucide="tag"></i>
+        <span class="yuke-wb-nav-label">价格基准</span>
+      </button>
+    </nav>
+
+    <div class="yuke-wb-sidebar-footer">
+      <button type="button" class="yuke-wb-collapse-btn" id="btn-open-widget" title="唤起桌面悬浮微仪">
+        <i data-lucide="gauge"></i>
+        <span class="yuke-wb-collapse-label">悬浮微仪</span>
+      </button>
+      <button type="button" class="yuke-wb-collapse-btn" id="btn-collapse-sidebar" title="收起或展开侧栏">
+        <i data-lucide="panel-left-close"></i>
+        <span class="yuke-wb-collapse-label">收起菜单</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="yuke-wb-main">
+    <header class="yuke-content-header">
+      <div class="yuke-content-header-left">
+        <h1 class="yuke-content-title" id="page-title">
+          <i data-lucide="bar-chart-3"></i>
+          <span>用量统计</span>
+        </h1>
+      </div>
+      <div class="yuke-content-header-actions">
+        <div class="seg-group" id="scope-group" role="group" aria-label="统计口径">
+          <button type="button" class="seg-btn is-active" data-scope="all">全引擎</button>
+          <button type="button" class="seg-btn" data-scope="antigravity">Antigravity</button>
+          <button type="button" class="seg-btn" data-scope="codex">Codex</button>
+          <button type="button" class="seg-btn" data-scope="deepseek">DeepSeek</button>
+          <button type="button" class="seg-btn" data-scope="tarobird">TaroBird</button>
+        </div>
+        <div class="seg-group" id="range-group" role="group" aria-label="统计时间范围">
+          <button type="button" class="seg-btn" data-range="today">今日</button>
+          <button type="button" class="seg-btn" data-range="7d">7 天</button>
+          <button type="button" class="seg-btn is-active" data-range="30d">30 天</button>
+          <button type="button" class="seg-btn" data-range="all">全部</button>
+        </div>
+        <div class="family-header-actions" id="family-header-actions" hidden>
+          <span class="yuke-pill tabular" id="f-online-pill">
+            <span class="f-dot" id="f-online-dot"></span>
+            <span id="f-online-text">0 / 0 在线</span>
+          </span>
+          <button type="button" class="yuke-btn yuke-btn-sm" id="btn-f-announce" title="编辑家庭组公告（成员端会在面板顶部看到）">
+            <i data-lucide="megaphone"></i>
+            <span id="btn-f-announce-label">公告</span>
+          </button>
+          <button type="button" class="yuke-btn yuke-btn-sm" id="btn-f-basis" title="设置或校准 Ultra 20x 5 小时与周额度折算基准">
+            <i data-lucide="bar-chart-2"></i>
+            <span id="btn-f-basis-label">Ultra 20x</span>
+          </button>
+          <button type="button" class="yuke-btn yuke-btn-sm" id="btn-f-settings" title="配置家庭组云端与本机上报">
+            <i data-lucide="sliders-horizontal"></i>
+            <span>设置</span>
+          </button>
+          <button type="button" class="yuke-btn yuke-btn-sm yuke-btn-icon" id="btn-f-web" title="在浏览器打开云端网页看板（供手机或外部查看）" aria-label="在浏览器打开云端网页看板">
+            <i data-lucide="external-link"></i>
+          </button>
+        </div>
+        <button type="button" class="yuke-btn" id="btn-refresh" title="重新扫描本地遥测数据">
+          <i data-lucide="refresh-cw"></i>
+          <span>刷新</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 视图 1：用量统计（极简 1 主卡 + 2 底卡，一屏抓重点） ==================== -->
+    <section id="view-usage" class="view-section">
+      <article class="yuke-card hero-chart-card">
+        <div class="hero-card-top">
+          <div class="hero-metric-block">
+            <span class="metric-kicker">Token 用量</span>
+            <div class="hero-big-num tabular" id="u-total-tokens">--</div>
+            <div class="hero-breakdown tabular" id="u-breakdown">输入 -- · 缓存 -- · 输出 --</div>
+          </div>
+          <div class="hero-trio-right">
+            <div class="hero-bill-block">
+              <span class="metric-kicker">等效账单</span>
+              <strong class="hero-bill-num tabular" id="u-hero-cost">$0.00</strong>
+            </div>
+            <div class="hero-right-controls">
+              <button type="button" class="live-status-pill" id="live-status-pill" title="查看实时脉搏">
+                <span class="pulse-dot" id="pill-dot"></span>
+                <span id="pill-text" class="tabular">0.0 tok/s</span>
+                <i data-lucide="chevron-right"></i>
+              </button>
+              <div class="seg-group is-sm" role="group" aria-label="图表维度">
+                <button type="button" class="seg-btn is-active" data-metric="tokens">Token</button>
+                <button type="button" class="seg-btn" data-metric="requests">请求</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bar-chart-wrap" id="bar-chart-wrap">
+          <svg id="bar-chart-svg" class="bar-chart-svg" viewBox="0 0 960 162" preserveAspectRatio="none" role="img" aria-label="每日用量柱状图"></svg>
+          <div class="chart-tooltip" id="bar-tooltip" hidden></div>
+        </div>
+      </article>
+
+      <div class="usage-lower-grid">
+        <!-- 底左卡：模型构成（环形图中心呈现总金额，删去右上重复大字） -->
+        <article class="yuke-card cost-card">
+          <div class="card-head-row">
+            <h2 class="yuke-card-title">模型构成</h2>
+            <button type="button" class="inline-link-btn" id="btn-goto-pricing">
+              <i data-lucide="tag"></i>
+              <span>价格基准</span>
+            </button>
+          </div>
+
+          <div class="donut-layout">
+            <div class="donut-wrap">
+              <svg id="donut-svg" viewBox="0 0 180 180" width="146" height="146" role="img" aria-label="模型费用占比环形图"></svg>
+              <div class="donut-center">
+                <strong class="tabular" id="donut-center-cost">$0.00</strong>
+                <span>等效账单</span>
+              </div>
+            </div>
+            <ul class="donut-legend" id="donut-legend"></ul>
+          </div>
+
+          <div class="unpriced-banner" id="unpriced-banner" hidden>
+            <i data-lucide="alert-circle"></i>
+            <span id="unpriced-text"></span>
+            <button type="button" class="inline-link-btn" id="btn-fix-unpriced">去补录</button>
+          </div>
+        </article>
+
+        <!-- 底右卡：效率与额度（极简 3 项：请求总数 / 缓存命中率 / Antigravity 额度） -->
+        <article class="yuke-card req-card">
+          <div class="card-head-row">
+            <h2 class="yuke-card-title">效率与额度</h2>
+            <button type="button" class="inline-link-btn" id="btn-goto-ledger">
+              <i data-lucide="file-text"></i>
+              <span>请求明细</span>
+            </button>
+          </div>
+
+          <div class="stat-split-row">
+            <div>
+              <div class="stat-label">请求总数</div>
+              <div class="stat-sub tabular" id="u-avg-per-req">均值约 -- Token/次</div>
+            </div>
+            <div class="stat-big tabular" id="u-request-count">0 次</div>
+          </div>
+
+          <div class="stat-divider"></div>
+
+          <div class="stat-split-row">
+            <div class="stat-label">缓存命中率</div>
+            <div class="stat-big tabular" id="u-cache-rate">0.0%</div>
+          </div>
+          <div class="cache-progress-track">
+            <div class="cache-progress-fill" id="u-cache-bar" style="width:0%"></div>
+          </div>
+
+          <div class="stat-divider"></div>
+
+          <div class="quota-inline-block" id="ag-quota-inline">
+            <div class="quota-inline-head">
+              <div class="quota-tab-group" role="tablist" aria-label="剩余额度切换">
+                <button type="button" class="quota-tab-btn is-active" role="tab" aria-selected="true" data-qtab="antigravity">Antigravity</button>
+                <button type="button" class="quota-tab-btn" role="tab" aria-selected="false" data-qtab="codex">Codex</button>
+                <button type="button" class="quota-tab-btn" role="tab" aria-selected="false" data-qtab="workbuddy">WorkBuddy</button>
+              </div>
+              <div class="quota-head-right">
+                <span class="ag-tier-tag" id="ag-quota-tier" hidden></span>
+                <span class="ag-tier-tag" id="cx-quota-tier" hidden></span>
+                <span class="ag-tier-tag" id="wb-status-tag" hidden></span>
+                <div class="wb-head-actions" id="wb-head-actions" hidden>
+                  <button type="button" class="inline-link-btn wb-mini-link" id="btn-wb-detail" title="查看国内外全账号与积分包到期明细">
+                    <span>明细</span>
+                  </button>
+                  <button type="button" class="wb-icon-btn" id="btn-wb-live-refresh" title="调用 WorkBuddy 插件 CLI 实时查询活跃账号余额（日常默认纯本地只读）" aria-label="实时刷新 WorkBuddy 余额">
+                    <i data-lucide="refresh-cw"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="quota-inline-body" id="ag-quota-body">
+              <span class="stat-sub">等待读取额度</span>
+            </div>
+            <div class="quota-inline-body" id="cx-quota-body" hidden>
+              <span class="stat-sub">等待读取 Codex 本地额度</span>
+            </div>
+            <div class="quota-inline-body" id="wb-quota-body" hidden>
+              <span class="stat-sub">等待读取 WorkBuddy 账号池缓存</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：实时脉搏 ==================== -->
+    <section id="view-live" class="view-section" hidden>
+      <div class="live-kpi-row">
+        <article class="yuke-card kpi-card">
+          <span class="kpi-label">实时速率</span>
+          <div class="kpi-val-row tabular">
+            <strong id="l-agg-tps">0.0</strong>
+            <span>tok/s</span>
+          </div>
+          <span class="kpi-sub" id="l-sync-time">原生 1s 脉搏已就绪</span>
+        </article>
+        <article class="yuke-card kpi-card">
+          <span class="kpi-label">活跃智能体</span>
+          <div class="kpi-val-row tabular">
+            <strong id="l-active-count">0 / 0</strong>
+          </div>
+          <span class="kpi-sub" id="l-stall-note">当前无停滞告警</span>
+        </article>
+        <article class="yuke-card kpi-card">
+          <span class="kpi-label">今日用量</span>
+          <div class="kpi-val-row tabular">
+            <strong id="l-today-tokens">0</strong>
+          </div>
+          <span class="kpi-sub tabular" id="l-today-reqs">0 次请求</span>
+        </article>
+        <article class="yuke-card kpi-card">
+          <span class="kpi-label">今日账单</span>
+          <div class="kpi-val-row tabular">
+            <strong id="l-today-cost">$0.00</strong>
+          </div>
+          <span class="kpi-sub tabular" id="l-today-cache">缓存命中 0.0%</span>
+        </article>
+      </div>
+
+      <div class="live-bots-grid" id="live-bots-grid"></div>
+    </section>
+
+    <!-- ==================== 视图 3：请求明细 ==================== -->
+    <section id="view-ledger" class="view-section" hidden>
+      <article class="yuke-card table-card">
+        <div class="table-toolbar">
+          <label class="search-wrap" for="ledger-search">
+            <i data-lucide="search"></i>
+            <input type="search" id="ledger-search" class="yuke-input search-input" placeholder="筛选模型、智能体或会话摘要...">
+          </label>
+          <label class="select-wrap" for="bot-select">
+            <i data-lucide="bot"></i>
+            <select id="bot-select" class="yuke-select bot-select" aria-label="按智能体筛选">
+              <option value="all">全部智能体</option>
+            </select>
+          </label>
+          <span class="table-count tabular" id="ledger-count">共 0 条记录</span>
+          <button type="button" class="yuke-btn yuke-btn-sm" id="btn-export" title="导出明细报告">
+            <i data-lucide="download"></i>
+            <span>导出...</span>
+          </button>
+        </div>
+
+        <div class="responsive-table-wrap">
+          <table class="yuke-table">
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>智能体 / 归属</th>
+                <th>模型</th>
+                <th class="num-col">输入</th>
+                <th class="num-col">缓存读取</th>
+                <th class="num-col">输出</th>
+                <th class="num-col">速率</th>
+                <th class="num-col">估算费用</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pager-row">
+          <span class="pager-info tabular" id="ledger-page-info">第 1 / 1 页</span>
+          <div class="pager-btns">
+            <button type="button" class="yuke-btn yuke-btn-sm" id="btn-prev-page">上一页</button>
+            <button type="button" class="yuke-btn yuke-btn-sm" id="btn-next-page">下一页</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 视图 4：家庭组云端看板 ==================== -->
+    <section id="view-family" class="view-section" hidden>
+      <!-- 未配置或口令错误解锁卡 -->
+      <div id="family-auth-box" class="family-center-state" hidden>
+        <article class="yuke-card family-auth-card">
+          <div class="family-auth-head">
+            <div class="family-auth-icon"><i data-lucide="key-round"></i></div>
+            <div>
+              <h2>连接家庭组云端看板</h2>
+              <p>使用本机配置的云端地址与管理员口令，一键在本地大盘查看全部成员设备</p>
+            </div>
+          </div>
+          <form id="family-auth-form" class="family-auth-form">
+            <label class="field-item">
+              <span>云端地址</span>
+              <input type="url" id="fa-url" class="yuke-input" placeholder="https://pulse.example.com" required>
+            </label>
+            <label class="field-item">
+              <span>管理员查看口令</span>
+              <input type="password" id="fa-pass" class="yuke-input" placeholder="请输入管理员查看口令" autocomplete="current-password" required>
+            </label>
+            <div id="fa-err" class="family-auth-err"></div>
+            <button type="submit" class="yuke-btn yuke-btn-primary family-auth-submit">保存并连接家庭组</button>
+          </form>
+        </article>
+      </div>
+
+      <!-- 网络异常提示卡 -->
+      <div id="family-error-box" class="family-center-state" hidden>
+        <article class="yuke-card family-error-card">
+          <i data-lucide="cloud-off"></i>
+          <h3>暂时无法连接家庭组云端</h3>
+          <p id="family-error-text">请检查网络连接或系统代理后重试</p>
+          <div class="family-error-actions">
+            <button type="button" class="yuke-btn yuke-btn-primary" id="btn-f-retry">重新加载</button>
+            <button type="button" class="yuke-btn" id="btn-f-error-settings">检查配置</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- 主内容区 -->
+      <div id="family-content" hidden>
+        <!-- 顶部本机上报与分发条 -->
+        <div class="yuke-card family-sync-bar">
+          <div class="family-sync-bar-left">
+            <span class="f-dot" id="f-local-dot"></span>
+            <span class="family-sync-status-txt" id="f-local-sync-text">本机同步就绪</span>
+            <span class="family-sync-sep" aria-hidden="true">·</span>
+            <span class="family-hdr-meta tabular" id="f-hdr-meta">等待同步</span>
+          </div>
+          <div class="family-sync-bar-right">
+            <button type="button" class="yuke-btn yuke-btn-sm" id="btn-f-sync-now" title="立即刷新本机 CLI 配额并上报家庭组云端">
+              <i data-lucide="upload-cloud"></i>
+              <span>立即上报</span>
+            </button>
+            <button type="button" class="yuke-btn yuke-btn-sm" id="btn-f-reveal-lite" title="在资源管理器中定位单文件轻量家庭版 YukeAgyPulse.exe，方便直接发给家人">
+              <i data-lucide="folder-open"></i>
+              <span>家庭版</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 四格家庭组总览 KPI -->
+        <div class="family-kpi-grid">
+          <article class="yuke-card f-kpi-card">
+            <div class="f-kpi-label"><span>24h 消耗</span><span id="f-kpi-date"></span></div>
+            <div class="f-kpi-val tabular" id="f-kpi-today-tok">0</div>
+            <div class="f-kpi-sub tabular" id="f-kpi-today-reqs">0 轮</div>
+          </article>
+          <article class="yuke-card f-kpi-card">
+            <div class="f-kpi-label"><span>24h 账单</span><span id="f-kpi-today-ultra">--</span></div>
+            <div class="f-kpi-val tabular" id="f-kpi-today-cost">$0.00</div>
+            <div class="f-kpi-sub tabular" id="f-kpi-d7-cost">7 天 $0.00</div>
+          </article>
+          <article class="yuke-card f-kpi-card">
+            <div class="f-kpi-label"><span>7 天总量</span><span id="f-kpi-d7-ultra">--</span></div>
+            <div class="f-kpi-val tabular" id="f-kpi-d7-tok">0</div>
+            <div class="f-kpi-sub tabular" id="f-kpi-d30-tok">30 天 0</div>
+          </article>
+          <article class="yuke-card f-kpi-card">
+            <div class="f-kpi-label"><span>成员设备</span><span>10m 内在线</span></div>
+            <div class="f-kpi-val tabular" id="f-kpi-members">0 台</div>
+            <div class="f-kpi-sub" id="f-kpi-latest-sync">等待上报</div>
+          </article>
+        </div>
+
+        <!-- 趋势 + 模型分布 -->
+        <div class="family-overview-grid">
+          <article class="yuke-card">
+            <div class="card-head-row">
+              <h2 class="yuke-card-title" id="f-chart-title">用量趋势</h2>
+              <div class="seg-group is-sm" id="f-chart-mode-seg" role="group" aria-label="趋势图表切换">
+                <button type="button" class="seg-btn is-active" data-fcmode="hourly">今日</button>
+                <button type="button" class="seg-btn" data-fcmode="daily">14 天</button>
+              </div>
+            </div>
+            <div class="f-chart-box" id="f-chart-box">
+              <svg id="f-chart-svg" class="f-chart-svg" viewBox="0 0 600 146" preserveAspectRatio="none" role="img" aria-label="家庭组用量走势图"></svg>
+              <div id="f-chart-tooltip" class="f-chart-tooltip tabular"></div>
+            </div>
+          </article>
+          <article class="yuke-card">
+            <div class="card-head-row">
+              <h2 class="yuke-card-title">7 天模型</h2>
+            </div>
+            <div id="f-models-list" class="f-model-list"></div>
+          </article>
+        </div>
+
+        <!-- 成员设备明细 -->
+        <div class="f-section-bar">
+          <h2 class="f-section-title">成员设备</h2>
+          <div class="f-section-controls">
+            <div class="seg-group is-sm" id="f-sort-seg" role="group" aria-label="排序方式">
+              <button type="button" class="seg-btn is-active" data-fsort="h24">按 24h</button>
+              <button type="button" class="seg-btn" data-fsort="d7">按 7 天</button>
+              <button type="button" class="seg-btn" data-fsort="recent">按同步</button>
+            </div>
+            <div class="seg-group is-sm" id="f-range-seg" role="group" aria-label="周期切换">
+              <button type="button" class="seg-btn" data-frange="h5">5h</button>
+              <button type="button" class="seg-btn is-active" data-frange="h24">24h</button>
+              <button type="button" class="seg-btn" data-frange="d7">7 天</button>
+              <button type="button" class="seg-btn" data-frange="d30">30 天</button>
+              <button type="button" class="seg-btn" data-frange="custom">自选</button>
+            </div>
+          </div>
+        </div>
+        <div id="f-custom-range-bar" class="f-custom-range-bar" hidden>
+          <span>日期区间</span>
+          <input type="date" id="f-custom-start" class="yuke-input f-date-input tabular">
+          <span>至</span>
+          <input type="date" id="f-custom-end" class="yuke-input f-date-input tabular">
+          <span class="f-custom-range-tip">近 30 天内</span>
+        </div>
+        <div id="f-members-grid" class="f-members-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 5：价格基准 ==================== -->
+    <section id="view-pricing" class="view-section" hidden>
+      <article class="yuke-card table-card">
+        <div class="table-toolbar">
+          <div class="pricing-meta-left">
+            <span class="yuke-pill is-accent" id="pricing-sync-pill">
+              <span class="yuke-pill-dot"></span>
+              <span id="pricing-sync-text">已同步价目</span>
+            </span>
+            <span class="stat-sub">USD / 1M Token · 自动识别</span>
+          </div>
+        </div>
+
+        <div class="responsive-table-wrap">
+          <table class="yuke-table">
+            <thead>
+              <tr>
+                <th>模型标识</th>
+                <th>自动识别来源</th>
+                <th class="num-col">输入 ($/1M)</th>
+                <th class="num-col">缓存读取 ($/1M)</th>
+                <th class="num-col">输出 ($/1M)</th>
+              </tr>
+            </thead>
+            <tbody id="pricing-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- 原生模态窗：单价编辑 -->
+  <dialog id="price-dialog" class="pulse-dialog" closedby="any">
+    <form method="dialog" class="dialog-card" id="price-form">
+      <div class="dialog-head">
+        <h3>编辑模型 API 价格基准</h3>
+        <button type="button" class="icon-close-btn" data-close-dialog="price-dialog" aria-label="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <label class="field-item">
+          <span>模型标识</span>
+          <input type="text" id="pf-model" class="yuke-input" required placeholder="例如 deepseek-v4-pro">
+        </label>
+        <div class="field-grid-3">
+          <label class="field-item">
+            <span>输入 ($/1M)</span>
+            <input type="number" id="pf-input" class="yuke-input tabular" step="0.001" min="0" required>
+          </label>
+          <label class="field-item">
+            <span>缓存读 ($/1M)</span>
+            <input type="number" id="pf-cached" class="yuke-input tabular" step="0.001" min="0" required>
+          </label>
+          <label class="field-item">
+            <span>输出 ($/1M)</span>
+            <input type="number" id="pf-output" class="yuke-input tabular" step="0.001" min="0" required>
+          </label>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="yuke-btn" data-close-dialog="price-dialog">取消</button>
+        <button type="submit" class="yuke-btn yuke-btn-primary">保存并重算</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生模态窗：导出报告 -->
+  <dialog id="export-dialog" class="pulse-dialog" closedby="any">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <h3>导出当前统计报告</h3>
+        <button type="button" class="icon-close-btn" data-close-dialog="export-dialog" aria-label="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-hint" id="export-summary-hint">将按当前所选口径与时间范围导出至“下载”文件夹并自动定位文件。</p>
+        <div class="export-choice-grid">
+          <button type="button" class="export-choice-btn" data-export-fmt="csv">
+            <i data-lucide="table"></i>
+            <strong>CSV 电子表格</strong>
+            <span>含 UTF-8 BOM，Excel 直接打开不乱码</span>
+          </button>
+          <button type="button" class="export-choice-btn" data-export-fmt="json">
+            <i data-lucide="braces"></i>
+            <strong>JSON 完整快照</strong>
+            <span>包含汇总曲线、模型账单与逐条明细</span>
+          </button>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="yuke-btn" data-close-dialog="export-dialog">关闭</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 原生模态窗：WorkBuddy 国内外账号池额度明细 -->
+  <dialog id="wb-detail-dialog" class="pulse-dialog wb-detail-dialog" closedby="any" aria-labelledby="wb-detail-title">
+    <div class="dialog-card wb-detail-card">
+      <div class="dialog-head">
+        <h3 id="wb-detail-title">DeepSeek Harness · WorkBuddy 额度明细</h3>
+        <button type="button" class="icon-close-btn" data-close-dialog="wb-detail-dialog" aria-label="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="dialog-body wb-detail-body">
+        <div class="wb-dialog-status-bar">
+          <div class="wb-dialog-meta">
+            <span class="wb-meta-pill" id="wb-dlg-plugin-pill">插件 --</span>
+            <span class="wb-meta-pill" id="wb-dlg-host-pill">DSH --</span>
+            <span class="wb-dialog-note" id="wb-dlg-source-note">纯本地只读账号池缓存</span>
+          </div>
+          <button type="button" class="yuke-btn yuke-btn-sm" id="btn-wb-dialog-refresh" title="通过插件 CLI 查询当前选中账号的实时余额（不会改写本地缓存）">
+            <i data-lucide="refresh-cw"></i>
+            <span>实时校准余额</span>
+          </button>
+        </div>
+        <div class="wb-dialog-error" id="wb-dlg-error" hidden></div>
+        <div class="wb-detail-content" id="wb-detail-content">
+          <span class="stat-sub">暂无 WorkBuddy 账号池缓存数据</span>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="yuke-btn" data-close-dialog="wb-detail-dialog">关闭</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 原生模态窗：成员备注改名 -->
+  <dialog id="family-alias-dialog" class="pulse-dialog" closedby="any" aria-labelledby="family-alias-title">
+    <form method="dialog" class="dialog-card" id="family-alias-form">
+      <div class="dialog-head">
+        <h3 id="family-alias-title">设置成员备注名称</h3>
+        <button type="button" class="icon-close-btn" data-close-dialog="family-alias-dialog" aria-label="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-hint" id="f-alias-sub">方便你区分家庭组不同设备，不会修改对方本地名称</p>
+        <label class="field-item">
+          <span>备注名称</span>
+          <input type="text" id="f-alias-input" class="yuke-input" maxlength="40" placeholder="例如：小张-公司本（留空恢复默认名）">
+        </label>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="yuke-btn" data-close-dialog="family-alias-dialog">取消</button>
+        <button type="submit" class="yuke-btn yuke-btn-primary">保存备注</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生模态窗：家庭组公告 -->
+  <dialog id="family-announce-dialog" class="pulse-dialog" closedby="any" aria-labelledby="family-announce-title">
+    <form method="dialog" class="dialog-card" id="family-announce-form">
+      <div class="dialog-head">
+        <h3 id="family-announce-title">家庭组公告</h3>
+        <button type="button" class="icon-close-btn" data-close-dialog="family-announce-dialog" aria-label="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-hint">保存后，家庭版成员会在下次同步时（最多约 5 分钟）在面板顶部看到这条公告。留空保存即撤下公告。</p>
+        <label class="field-item">
+          <span>公告内容 <em class="f-announce-count tabular" id="f-announce-count">0 / 1000</em></span>
+          <textarea id="f-announce-input" class="yuke-input f-announce-textarea" maxlength="1000" rows="7" placeholder="例如：本周 Claude 额度快用完了，大家优先用 Gemini。"></textarea>
+        </label>
+        <div id="f-announce-hint" class="f-basis-hint"></div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="yuke-btn" id="btn-f-announce-clear">撤下公告</button>
+        <button type="button" class="yuke-btn" data-close-dialog="family-announce-dialog">取消</button>
+        <button type="submit" class="yuke-btn yuke-btn-primary">发布公告</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生模态窗：Ultra 20x 额度折算基准（5 小时 & 每周） -->
+  <dialog id="family-basis-dialog" class="pulse-dialog" closedby="any" aria-labelledby="family-basis-title">
+    <form method="dialog" class="dialog-card" id="family-basis-form">
+      <div class="dialog-head">
+        <h3 id="family-basis-title">Ultra 20x 额度折算基准（5 小时 & 每周）</h3>
+        <button type="button" class="icon-close-btn" data-close-dialog="family-basis-dialog" aria-label="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-hint">官方按模型 API 等效成本比例扣减额度，且 Gemini 池与 Claude/GPT 池独立计数。保存后同步至云端、网页版与家庭版客户端共用。</p>
+        <div class="f-preset-row">
+          <button type="button" class="yuke-btn yuke-btn-sm js-f-preset" data-label="Ultra 20x" data-g5h="370" data-g="1330" data-tp5h="12.5" data-tp="45">Ultra 20x（实测推荐）</button>
+          <button type="button" class="yuke-btn yuke-btn-sm js-f-preset" data-label="Ultra 5x" data-g5h="93" data-g="335" data-tp5h="3.5" data-tp="12">Ultra 5x</button>
+          <button type="button" class="yuke-btn yuke-btn-sm js-f-preset" data-label="Pro 1x" data-g5h="19" data-g="67" data-tp5h="0.7" data-tp="2.5">Pro 1x</button>
+          <button type="button" class="yuke-btn yuke-btn-sm" id="btn-f-auto-cal" title="汇总已连 CLI 设备的实测耗额比例反推 100% 满额基准">按实测自动校准</button>
+        </div>
+        <label class="field-item">
+          <span>折算基准名称</span>
+          <input type="text" id="f-basis-label" class="yuke-input" maxlength="24" placeholder="例如：Ultra 20x" required>
+        </label>
+        <div class="f-form-grid-2">
+          <label class="field-item">
+            <span>Gemini 5h 池 100%（$）</span>
+            <input type="number" id="f-basis-g5h" class="yuke-input tabular" step="0.5" min="5" required>
+          </label>
+          <label class="field-item">
+            <span>Gemini 周池 100%（$）</span>
+            <input type="number" id="f-basis-g" class="yuke-input tabular" step="1" min="10" required>
+          </label>
+        </div>
+        <div class="f-form-grid-2">
+          <label class="field-item">
+            <span>Claude/GPT 5h 池 100%（$）</span>
+            <input type="number" id="f-basis-tp5h" class="yuke-input tabular" step="0.1" min="0.5" required>
+          </label>
+          <label class="field-item">
+            <span>Claude/GPT 周池 100%（$）</span>
+            <input type="number" id="f-basis-tp" class="yuke-input tabular" step="0.5" min="1" required>
+          </label>
+        </div>
+        <div id="f-basis-hint" class="f-basis-hint"></div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="yuke-btn" data-close-dialog="family-basis-dialog">取消</button>
+        <button type="submit" class="yuke-btn yuke-btn-primary">保存基准</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生模态窗：家庭组同步与云端设置 -->
+  <dialog id="family-settings-dialog" class="pulse-dialog" closedby="any" aria-labelledby="family-settings-title">
+    <form method="dialog" class="dialog-card" id="family-settings-form">
+      <div class="dialog-head">
+        <h3 id="family-settings-title">家庭组云端与本机上报设置</h3>
+        <button type="button" class="icon-close-btn" data-close-dialog="family-settings-dialog" aria-label="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <label class="field-item">
+          <span>云端看板地址</span>
+          <input type="url" id="fs-url" class="yuke-input" placeholder="https://pulse.example.com" required>
+        </label>
+        <label class="field-item">
+          <span>管理员查看口令（留空保持已存口令不变）</span>
+          <input type="password" id="fs-pass" class="yuke-input" placeholder="已保存，如需更换请重新输入">
+        </label>
+        <div class="f-switch-row">
+          <div>
+            <strong>本机自动静默上报至家庭组</strong>
+            <span>开启后本机只需运行算力脉搏，无需重复开启轻量家庭版</span>
+          </div>
+          <label class="f-switch">
+            <input type="checkbox" id="fs-sync-enabled">
+            <span class="f-switch-track"></span>
+          </label>
+        </div>
+        <label class="field-item">
+          <span>本机显示名称（家庭组设备识别）</span>
+          <input type="text" id="fs-member-name" class="yuke-input" maxlength="40" placeholder="例如：主理人-主力机">
+        </label>
+        <div class="f-privacy-box">
+          <i data-lucide="shield-check"></i>
+          <div>
+            <div>本机设备号：<code id="fs-device-id" class="yuke-code">--</code>（自动继承既有家庭组设备，不会产生重复记录）</div>
+            <div style="margin-top:3px;">仅上报脱敏 Token 统计、模型占比与配额百分比，绝不上传对话正文或代码。</div>
+          </div>
+        </div>
+        <div class="f-quick-links">
+          <button type="button" class="yuke-btn yuke-btn-sm" id="btn-fs-reveal-lite">
+            <i data-lucide="folder-open"></i>
+            <span>定位轻量家庭版 exe</span>
+          </button>
+          <button type="button" class="yuke-btn yuke-btn-sm" id="btn-fs-copy-url">
+            <i data-lucide="copy"></i>
+            <span>复制网页端地址</span>
+          </button>
+          <button type="button" class="yuke-btn yuke-btn-sm" id="btn-fs-open-web">
+            <i data-lucide="external-link"></i>
+            <span>浏览器打开</span>
+          </button>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="yuke-btn yuke-btn-danger" id="btn-fs-clear-pass" style="margin-right:auto;">清除口令</button>
+        <button type="button" class="yuke-btn" id="btn-fs-invite" title="复制给家人：在家庭版「设置 → 接入家庭组」粘贴即可接入">复制家人邀请码</button>
+        <button type="button" class="yuke-btn" data-close-dialog="family-settings-dialog">取消</button>
+        <button type="submit" class="yuke-btn yuke-btn-primary">保存设置</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生模态窗：移除设备确认 -->
+  <dialog id="family-delete-dialog" class="pulse-dialog" closedby="any" aria-labelledby="family-delete-title">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <h3 id="family-delete-title">移除家庭组成员设备</h3>
+        <button type="button" class="icon-close-btn" data-close-dialog="family-delete-dialog" aria-label="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-hint" id="f-delete-desc">确定移除该设备的云端记录吗？</p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="yuke-btn" data-close-dialog="family-delete-dialog">取消</button>
+        <button type="button" class="yuke-btn yuke-btn-danger" id="btn-f-delete-confirm">确认移除</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite" hidden></div>
+
+  <script src="brand/vendor/lucide.min.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,413 @@
+/* 与可 | YUKE 算力脉搏 — 352×340 极简实时算力码表（严守 90/8/2 暖白宣纸与暗夜双态） */
+
+[hidden] {
+  display: none !important;
+}
+
+:root {
+  --w-bg: rgba(250, 249, 246, 0.95);
+  --w-card: #FFFFFF;
+  --w-border: rgba(15, 118, 110, 0.18);
+  --w-hairline: rgba(17, 24, 39, 0.08);
+  --w-text: #111827;
+  --w-text-sub: #475569;
+  --w-text-muted: #64748B;
+  --w-accent: #0F766E;
+  --w-accent-soft: rgba(15, 118, 110, 0.10);
+  --w-warning: #D97706;
+  --w-grid: rgba(17, 24, 39, 0.06);
+  --w-btn-hover: rgba(17, 24, 39, 0.06);
+}
+
+:root[data-theme="dark"],
+html.dark {
+  --w-bg: rgba(15, 23, 42, 0.94);
+  --w-card: rgba(255, 255, 255, 0.05);
+  --w-border: rgba(45, 212, 191, 0.24);
+  --w-hairline: rgba(255, 255, 255, 0.09);
+  --w-text: #F8FAFC;
+  --w-text-sub: #CBD5E1;
+  --w-text-muted: #94A3B8;
+  --w-accent: #2DD4BF;
+  --w-accent-soft: rgba(45, 212, 191, 0.14);
+  --w-warning: #FBBF24;
+  --w-grid: rgba(255, 255, 255, 0.07);
+  --w-btn-hover: rgba(255, 255, 255, 0.09);
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+  font-family: "Microsoft YaHei", "Microsoft YaHei UI", sans-serif;
+  color: var(--w-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 主悬浮壳体（352×340 展开 / 352×104 胶囊） */
+.widget-shell {
+  position: relative;
+  width: 352px;
+  height: 340px;
+  border-radius: 18px;
+  background: var(--w-bg);
+  border: 1px solid var(--w-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 1px var(--w-hairline);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: height 220ms cubic-bezier(0.32, 0.72, 0, 1), border-color 180ms ease;
+}
+
+.widget-shell[data-mode="collapsed"] {
+  height: 104px;
+}
+
+.widget-shell[data-active="true"] {
+  border-color: var(--w-accent);
+}
+
+.widget-shell[data-stalled="true"] {
+  border-color: var(--w-warning);
+}
+
+/* ==================== 收起态胶囊（352×104） ==================== */
+.collapsed-capsule {
+  position: relative;
+  width: 100%;
+  height: 104px;
+  padding: 0 20px;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+}
+
+.capsule-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.capsule-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.capsule-col-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.micro-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--w-text-muted);
+}
+
+.capsule-big-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.capsule-big-row strong {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--w-text);
+}
+
+.widget-shell[data-active="true"] .capsule-big-row strong {
+  color: var(--w-accent);
+}
+
+.capsule-big-row span {
+  font-size: 11px;
+  color: var(--w-text-muted);
+}
+
+.capsule-cost {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--w-text);
+}
+
+.pulse-ring-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--w-border);
+  background: var(--w-accent-soft);
+  color: var(--w-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.pulse-ring-btn:hover {
+  transform: scale(1.05);
+}
+
+.pulse-ring-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cap-expand-btn {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--w-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cap-expand-btn:hover {
+  background: var(--w-btn-hover);
+  color: var(--w-text);
+}
+
+.cap-expand-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ==================== 展开态（352×340） ==================== */
+.expanded-body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 15px;
+}
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: grab;
+  margin-bottom: 12px;
+}
+
+.header-ident {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--w-text-muted);
+  flex-shrink: 0;
+}
+
+.widget-shell[data-active="true"] .status-dot {
+  background: var(--w-accent);
+  box-shadow: 0 0 0 3px var(--w-accent-soft);
+}
+
+.widget-shell[data-stalled="true"] .status-dot {
+  background: var(--w-warning);
+}
+
+.header-text {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.header-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--w-text);
+  white-space: nowrap;
+}
+
+.header-sub {
+  font-size: 11.5px;
+  color: var(--w-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.round-tool-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--w-text-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.round-tool-btn:hover {
+  background: var(--w-btn-hover);
+  border-color: var(--w-hairline);
+  color: var(--w-text);
+}
+
+.round-tool-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.widget-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* 核心速率主显 */
+.speed-hero {
+  text-align: center;
+  padding: 4px 0 2px;
+}
+
+.speed-row {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+}
+
+.speed-row strong {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--w-text);
+}
+
+.widget-shell[data-active="true"] .speed-row strong {
+  color: var(--w-accent);
+}
+
+.speed-row span {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--w-text-muted);
+}
+
+.speed-sub {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--w-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 20 秒实时波形卡片 */
+.wave-card {
+  height: 108px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--w-card);
+  border: 1px solid var(--w-hairline);
+  display: flex;
+  align-items: center;
+}
+
+.wave-card svg {
+  width: 100%;
+  height: 96px;
+  display: block;
+}
+
+/* 底部双栏今日汇总 */
+.today-strip {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--w-card);
+  border: 1px solid var(--w-hairline);
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease;
+}
+
+.today-strip:hover {
+  border-color: var(--w-accent);
+}
+
+.today-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--w-hairline);
+}
+
+.today-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.today-cell.is-right {
+  align-items: flex-end;
+}
+
+.today-label {
+  font-size: 11px;
+  color: var(--w-text-muted);
+}
+
+.today-val {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--w-text);
+  line-height: 1.15;
+}
