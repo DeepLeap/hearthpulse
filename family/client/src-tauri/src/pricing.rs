@@ -91,6 +91,12 @@ pub fn lookup_price(raw_model: &str) -> ModelPrice {
         "claude-3-7-sonnet" | "claude-3-5-sonnet" => Some(("Claude Sonnet", 3.0, 15.0, 0.30, 3.75)),
         "claude-3-5-haiku" => Some(("Claude Haiku", 1.0, 5.0, 0.10, 1.25)),
         "gpt-oss-120b" => Some(("GPT-OSS 120B", 0.40, 1.60, 0.10, 0.0)),
+        // xAI 官方短上下文标价（USD / 1M Token），2026-12-17。长上下文档与 Fast 倍率不在会话合计里，有 costUsdTicks 时优先用记录费用。
+        "grok-4.7" => Some(("Grok 4.7", 2.0, 6.0, 0.50, 2.0)),
+        "grok-4.7-fast" => Some(("Grok 4.7 Fast", 4.0, 12.0, 1.0, 4.0)),
+        "grok-4.6" => Some(("Grok 4.6", 2.0, 6.0, 0.50, 2.0)),
+        "grok-4.5" => Some(("Grok 4.5", 2.0, 6.0, 0.30, 2.0)),
+        "grok-4.3" => Some(("Grok 4.3", 1.25, 2.50, 0.20, 1.25)),
         _ => None,
     };
 
@@ -118,6 +124,10 @@ pub fn lookup_price(raw_model: &str) -> ModelPrice {
         (1.5, 7.5, 0.075, 0.0)
     } else if norm.contains("gemini") {
         (3.0, 15.0, 0.15, 0.0)
+    } else if norm.contains("grok") && norm.contains("fast") {
+        (4.0, 12.0, 1.0, 4.0)
+    } else if norm.contains("grok") {
+        (2.0, 6.0, 0.50, 2.0)
     } else {
         (2.0, 10.0, 0.15, 0.0)
     };

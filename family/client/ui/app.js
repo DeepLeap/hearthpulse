@@ -18,6 +18,7 @@ const state = {
   collapsed: false,
   tab: "main", // "main" | "timeline" | "family" | "settings"
   range: "h24", // "h5" | "h24" | "d7" | "d30" | "custom"
+  source: "antigravity", // "antigravity" | "grok"
   famRange: "h24", // "h5" | "h24" | "today" | "d7" | "d30"
   customStart: "",
   customEnd: "",
@@ -189,6 +190,38 @@ function ensureCustomDates() {
   return { start, end };
 }
 
+function calcGrokPeriod(tel) {
+  const grok = tel.grok || {};
+  const range = state.range;
+  const pick = (period, models, label, shortLabel) => ({
+    label,
+    shortLabel,
+    total_tokens: Number(period?.total_tokens) || 0,
+    input_tokens: Number(period?.input_tokens) || 0,
+    output_tokens: Number(period?.output_tokens) || 0,
+    cached_tokens: Number(period?.cached_tokens) || 0,
+    requests: Number(period?.requests) || 0,
+    cost_usd: Number(period?.cost_usd) || 0,
+    gUsd: 0,
+    tpUsd: 0,
+    models: models || [],
+    isCustom: false,
+    grok: true,
+    note: grok.source_note || "",
+  });
+  if (range === "h5") return pick(grok.h5, grok.models_5h, "近 5 小时", "近 5h");
+  if (range === "d7") return pick(grok.d7, grok.models_7d, "近 7 天", "近 7 天");
+  if (range === "d30") return pick(grok.d30, grok.models_30d, "近 30 天", "近 30 天");
+  if (range === "custom") {
+    const custom = calcCustomPeriod({ daily_30d: grok.daily_30d || [] });
+    custom.models = [];
+    custom.grok = true;
+    custom.note = grok.source_note || "";
+    return custom;
+  }
+  return pick(grok.h24 || grok.today, grok.models_24h || grok.models_today, "近 24 小时", "近 24h");
+}
+
 function calcClientPeriod(tel) {
   const pools = tel.pool_usage || {};
   const range = state.range;
@@ -320,11 +353,14 @@ function render(payload) {
   const srcs = Array.isArray(tel.app_sources) && tel.app_sources.length
     ? `数据源：${tel.app_sources.join(" / ")}`
     : "暂未检测到本地 Antigravity 日志";
-  document.getElementById("hdr-sources").textContent = srcs;
+  const grokReady = Boolean(tel.grok?.available);
+  document.getElementById("hdr-sources").textContent = grokReady ? `${srcs} · Grok` : srcs;
 
   // 1. 按所选周期渲染折算 5 小时 & 每周额度（不展示官方剩余百分比）
   const basis = sanitizeBasis(payload.quota_basis);
-  const pm = calcClientPeriod(tel);
+  const agPm = calcClientPeriod(tel);
+  const grokView = state.source === "grok";
+  const pm = grokView ? calcGrokPeriod(tel) : agPm;
 
   const g5hPct = (pm.gUsd / basis.gemini_5h_usd) * 100;
   const gWeekPct = (pm.gUsd / basis.gemini_weekly_usd) * 100;
@@ -333,6 +369,12 @@ function render(payload) {
 
   const qPill = document.getElementById("quota-pill");
   const qList = document.getElementById("quota-list");
+  if (grokView) {
+    qPill.textContent = `Grok · ${pm.shortLabel}`;
+    qPill.className = "mini-pill";
+    qPill.title = pm.note || "";
+    qList.innerHTML = `<div class="quota-empty">${esc(pm.note || "Grok 本地日志只记录 Token，不含套餐剩余额度")}</div>`;
+  } else {
   qPill.textContent = `${basis.plan_label} · ${pm.shortLabel}`;
   qPill.className = "mini-pill is-ok";
   qPill.title = `100% 满额参考：Gemini 5h $${basis.gemini_5h_usd} / 周 $${basis.gemini_weekly_usd} · Claude 5h $${basis.third_party_5h_usd} / 周 $${basis.third_party_weekly_usd}`;
@@ -360,6 +402,7 @@ function render(payload) {
         </div>`;
     })
     .join("");
+  }
 
   // 2. 渲染所选周期 Token 消耗
   const rPill = document.getElementById("u-range-pill");
@@ -368,7 +411,9 @@ function render(payload) {
   document.getElementById("u-total-num").textContent = sp.num;
   document.getElementById("u-total-unit").textContent = sp.unit;
   document.getElementById("u-cost").textContent = fmtUsd(pm.cost_usd);
-  const cycleUltraSummary = `周额 ${fmtQuotaPct(gWeekPct)}${tpWeekPct >= 0.1 ? ` / C ${fmtQuotaPct(tpWeekPct)}` : ""}`;
+  const cycleUltraSummary = grokView
+    ? "本地 Token"
+    : `周额 ${fmtQuotaPct(gWeekPct)}${tpWeekPct >= 0.1 ? ` / C ${fmtQuotaPct(tpWeekPct)}` : ""}`;
   document.getElementById("u-reqs").textContent = `${pm.requests} 轮 · ${cycleUltraSummary}`;
 
   const cached = pm.cached_tokens;
@@ -386,24 +431,32 @@ function render(payload) {
   document.getElementById("u-leg-input").textContent = `输入 ${fmtTok(inp)}`;
   document.getElementById("u-leg-output").textContent = `输出 ${fmtTok(out)}`;
 
-  // 收起态胶囊数据（同步所选周期折算的 5h 额与周额）
-  document.getElementById("cap-seg-cache").style.width = `${pC.toFixed(1)}%`;
-  document.getElementById("cap-seg-input").style.width = `${pI.toFixed(1)}%`;
-  document.getElementById("cap-seg-output").style.width = `${pO.toFixed(1)}%`;
+  // 收起态胶囊始终显示 Antigravity 家庭额度，不把 Grok Token 折进共享额度池
+  const agCached = agPm.cached_tokens;
+  const agInp = agPm.input_tokens;
+  const agOut = agPm.output_tokens;
+  const agSum = agCached + agInp + agOut;
+  document.getElementById("cap-seg-cache").style.width = `${(agSum > 0 ? (agCached / agSum) * 100 : 0).toFixed(1)}%`;
+  document.getElementById("cap-seg-input").style.width = `${(agSum > 0 ? (agInp / agSum) * 100 : 0).toFixed(1)}%`;
+  document.getElementById("cap-seg-output").style.width = `${(agSum > 0 ? (agOut / agSum) * 100 : 0).toFixed(1)}%`;
 
-  const useTp5h = g5hPct === 0 && tp5hPct > 0;
-  const cap5hPct = useTp5h ? tp5hPct : g5hPct;
+  const agG5hPct = (agPm.gUsd / basis.gemini_5h_usd) * 100;
+  const agGWeekPct = (agPm.gUsd / basis.gemini_weekly_usd) * 100;
+  const agTp5hPct = (agPm.tpUsd / basis.third_party_5h_usd) * 100;
+  const agTpWeekPct = (agPm.tpUsd / basis.third_party_weekly_usd) * 100;
+  const useTp5h = agG5hPct === 0 && agTp5hPct > 0;
+  const cap5hPct = useTp5h ? agTp5hPct : agG5hPct;
   const cap5hSp = splitQuotaPct(cap5hPct);
   const capLeftVal = document.getElementById("cap-left-val");
-  document.getElementById("cap-left-label").textContent = `${pm.shortLabel} ${useTp5h ? "C 5h额" : "5h额"}`;
+  document.getElementById("cap-left-label").textContent = `${agPm.shortLabel} ${useTp5h ? "C 5h额" : "5h额"}`;
   capLeftVal.textContent = cap5hSp.val;
   capLeftVal.className = quotaLevel(cap5hPct);
   document.getElementById("cap-left-unit").textContent = cap5hSp.unit;
 
-  const useTpWeek = gWeekPct === 0 && tpWeekPct > 0;
-  const capWeekPct = useTpWeek ? tpWeekPct : gWeekPct;
+  const useTpWeek = agGWeekPct === 0 && agTpWeekPct > 0;
+  const capWeekPct = useTpWeek ? agTpWeekPct : agGWeekPct;
   const capRightVal = document.getElementById("cap-right-val");
-  document.getElementById("cap-right-label").textContent = `${pm.shortLabel} ${useTpWeek ? "C 周额" : "周额"}`;
+  document.getElementById("cap-right-label").textContent = `${agPm.shortLabel} ${useTpWeek ? "C 周额" : "周额"}`;
   capRightVal.textContent = fmtQuotaPct(capWeekPct);
   capRightVal.className = `capsule-cost tabular ${quotaLevel(capWeekPct)}`.trim();
 
@@ -824,6 +877,16 @@ function bindEvents() {
   });
   document.getElementById("btn-back-main").addEventListener("click", () => setTab("main"));
   document.getElementById("btn-quit-app").addEventListener("click", () => invoke("quit_app"));
+
+  document.getElementById("source-tabs")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-source]");
+    if (!btn) return;
+    state.source = btn.dataset.source === "grok" ? "grok" : "antigravity";
+    document.querySelectorAll("#source-tabs .seg-btn").forEach((b) => {
+      b.classList.toggle("is-active", b === btn);
+    });
+    if (state.payload) render(state.payload);
+  });
 
   document.getElementById("range-tabs").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-range]");

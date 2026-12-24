@@ -1,5 +1,6 @@
 // Antigravity 三端原生日志采集（App / CLI / IDE）+ 本地持久归档防滚动清理 + 可选 GravityBox 历史补齐 + 官方 agy usage 额度查询
 
+use crate::grok::{resolve_grok_home, GrokScanner, GrokTurn};
 use crate::pricing::estimate_cost_usd;
 use chrono::{DateTime, Local, TimeZone};
 use rusqlite::{Connection, OpenFlags};
@@ -143,6 +144,25 @@ pub struct LocalTelemetrySnapshot {
     pub hourly_today: Vec<HourlyPoint>,
     pub recent_timeline: Vec<TimelineSlot>,
     pub quota: QuotaSnapshot,
+    pub grok: GrokUsageSnapshot,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct GrokUsageSnapshot {
+    pub available: bool,
+    pub scanned_sessions: usize,
+    pub source_note: String,
+    pub h5: PeriodUsage,
+    pub h24: PeriodUsage,
+    pub today: PeriodUsage,
+    pub d7: PeriodUsage,
+    pub d30: PeriodUsage,
+    pub models_5h: Vec<ModelUsageItem>,
+    pub models_24h: Vec<ModelUsageItem>,
+    pub models_today: Vec<ModelUsageItem>,
+    pub models_7d: Vec<ModelUsageItem>,
+    pub models_30d: Vec<ModelUsageItem>,
+    pub daily_30d: Vec<DailyPoint>,
 }
 
 #[derive(Debug, Clone)]
@@ -210,6 +230,7 @@ pub struct Collector {
     last_quota_fetch_ms: i64,
     cached_quota: QuotaSnapshot,
     cached_cli_path: Option<PathBuf>,
+    grok_scanner: GrokScanner,
 }
 
 impl Collector {
@@ -240,6 +261,7 @@ impl Collector {
             last_quota_fetch_ms: 0,
             cached_quota: QuotaSnapshot::default(),
             cached_cli_path: None,
+            grok_scanner: GrokScanner::new(),
         }
     }
 
@@ -728,7 +750,14 @@ impl Collector {
             hourly_today,
             recent_timeline,
             quota,
+            grok: self.collect_grok(now, &today_key, &min_d7, &min_d30),
         }
+    }
+
+    fn collect_grok(&mut self, now: i64, today_key: &str, min_d7: &str, min_d30: &str) -> GrokUsageSnapshot {
+        let home = resolve_grok_home(&self.home_dir);
+        let (turns, scanned) = self.grok_scanner.scan(&home);
+        summarize_grok_turns(&turns, scanned, now, today_key, min_d7, min_d30)
     }
 
     fn detect_cli_path(&mut self) -> Option<PathBuf> {
@@ -1021,6 +1050,150 @@ fn add_pool_bucket(b: &mut PoolCostBucket, ev: &UsageEvent) {
 fn finalize_pool_bucket(b: &mut PoolCostBucket) {
     b.gemini_usd = round4(b.gemini_usd);
     b.third_party_usd = round4(b.third_party_usd);
+}
+
+fn summarize_grok_turns(
+    turns: &[GrokTurn],
+    scanned_sessions: usize,
+    now: i64,
+    today_key: &str,
+    min_d7: &str,
+    min_d30: &str,
+) -> GrokUsageSnapshot {
+    let mut snap = GrokUsageSnapshot {
+        available: !turns.is_empty(),
+        scanned_sessions,
+        source_note: if turns.is_empty() {
+            "未读到 Grok Build 本地 usage.json。套餐剩余额度不写在这些文件里。".to_string()
+        } else {
+            "来自本机 Grok Build 会话 usage.json 的 Token 记录；套餐剩余额度不在本地日志中。".to_string()
+        },
+        h5: PeriodUsage {
+            date: "5h".to_string(),
+            ..Default::default()
+        },
+        h24: PeriodUsage {
+            date: "24h".to_string(),
+            ..Default::default()
+        },
+        today: PeriodUsage {
+            date: today_key.to_string(),
+            ..Default::default()
+        },
+        d7: PeriodUsage {
+            date: min_d7.to_string(),
+            ..Default::default()
+        },
+        d30: PeriodUsage {
+            date: min_d30.to_string(),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+
+    let cutoff_5h = now - 5 * 3_600_000;
+    let cutoff_24h = now - 24 * 3_600_000;
+    let mut mod_5h = HashMap::new();
+    let mut mod_24h = HashMap::new();
+    let mut mod_today = HashMap::new();
+    let mut mod_7d = HashMap::new();
+    let mut mod_30d = HashMap::new();
+    let mut by_day: BTreeMap<String, (u64, u64, u64, u64, f64, u64)> = BTreeMap::new();
+
+    for turn in turns {
+        let (model_key, display_name, priced) = estimate_cost_usd(
+            &turn.model,
+            turn.input_tokens,
+            turn.output_tokens,
+            turn.cached_tokens,
+            turn.cache_write_tokens,
+        );
+        let cost = if turn.recorded_cost_usd > 0.0 {
+            turn.recorded_cost_usd
+        } else {
+            priced
+        };
+        let ev = UsageEvent {
+            conv_id: turn.session_id.clone(),
+            dedup_key: format!("grok:{}:{}", turn.session_id, turn.turn_number),
+            ts_ms: turn.ts_ms,
+            date_key: local_date_key(turn.ts_ms),
+            model_key,
+            display_name,
+            input_tokens: turn.input_tokens,
+            output_tokens: turn.output_tokens,
+            cached_tokens: turn.cached_tokens.saturating_add(turn.cache_write_tokens),
+            cache_write_tokens: turn.cache_write_tokens,
+            total_tokens: turn.total_tokens,
+            cost_usd: cost,
+        };
+        if ev.date_key.as_str() >= min_d30 {
+            add_grok_period(&mut snap.d30, &ev, turn.request_count);
+            add_model(&mut mod_30d, &ev);
+            let day = by_day.entry(ev.date_key.clone()).or_insert((0, 0, 0, 0, 0.0, 0));
+            day.0 += ev.total_tokens;
+            day.1 += ev.input_tokens;
+            day.2 += ev.output_tokens;
+            day.3 += ev.cached_tokens;
+            day.4 += ev.cost_usd;
+            day.5 += turn.request_count.max(1);
+        }
+        if ev.date_key.as_str() >= min_d7 {
+            add_grok_period(&mut snap.d7, &ev, turn.request_count);
+            add_model(&mut mod_7d, &ev);
+        }
+        if ev.ts_ms >= cutoff_24h {
+            add_grok_period(&mut snap.h24, &ev, turn.request_count);
+            add_model(&mut mod_24h, &ev);
+        }
+        if ev.ts_ms >= cutoff_5h {
+            add_grok_period(&mut snap.h5, &ev, turn.request_count);
+            add_model(&mut mod_5h, &ev);
+        }
+        if ev.date_key == today_key {
+            add_grok_period(&mut snap.today, &ev, turn.request_count);
+            add_model(&mut mod_today, &ev);
+        }
+    }
+
+    finalize_period(&mut snap.h5);
+    finalize_period(&mut snap.h24);
+    finalize_period(&mut snap.today);
+    finalize_period(&mut snap.d7);
+    finalize_period(&mut snap.d30);
+    snap.models_5h = finalize_models(mod_5h);
+    snap.models_24h = finalize_models(mod_24h);
+    snap.models_today = finalize_models(mod_today);
+    snap.models_7d = finalize_models(mod_7d);
+    snap.models_30d = finalize_models(mod_30d);
+
+    for i in (0..30).rev() {
+        let dk = local_date_key(now - i * 86_400_000);
+        let label = dk.get(5..).unwrap_or(&dk).to_string();
+        let (tok, inp, out, cac, cost, reqs) = by_day.get(&dk).copied().unwrap_or((0, 0, 0, 0, 0.0, 0));
+        snap.daily_30d.push(DailyPoint {
+            date: dk,
+            label,
+            total_tokens: tok,
+            input_tokens: inp,
+            output_tokens: out,
+            cached_tokens: cac,
+            cost_usd: round4(cost),
+            gemini_usd: 0.0,
+            third_party_usd: 0.0,
+            requests: reqs,
+        });
+    }
+    snap
+}
+
+fn add_grok_period(p: &mut PeriodUsage, ev: &UsageEvent, requests: u64) {
+    p.total_tokens += ev.total_tokens;
+    p.input_tokens += ev.input_tokens;
+    p.output_tokens += ev.output_tokens;
+    p.cached_tokens += ev.cached_tokens;
+    p.requests += requests.max(1);
+    p.cost_usd += ev.cost_usd;
 }
 
 fn add_period(p: &mut PeriodUsage, ev: &UsageEvent) {

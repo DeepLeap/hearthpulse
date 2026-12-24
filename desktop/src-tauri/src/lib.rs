@@ -4,6 +4,7 @@ mod codex;
 mod crypto;
 mod dsh;
 mod family;
+mod grok;
 mod pricing;
 mod telemetry;
 

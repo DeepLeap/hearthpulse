@@ -22,12 +22,12 @@ Family-shared AI quota monitor for Google Antigravity — every member sees thei
 
 ## What it is
 
-When several people share one AI subscription (for example a Google AI Ultra family plan), nobody knows who burned the 5-hour or weekly quota. HearthPulse reads each machine's local Antigravity logs, converts token usage into quota percentages, and syncs **aggregated numbers only** to a small self-hosted cloud service.
+When several people share one AI subscription (for example a Google AI Ultra family plan), nobody knows who burned the 5-hour or weekly quota. HearthPulse reads each machine's local Antigravity logs, converts token usage into quota percentages, and syncs **aggregated numbers only** to a small self-hosted cloud service. The family client and desktop app also read local Grok Build `usage.json` token records. Those Grok totals stay on the machine and are not added to the shared Antigravity quota pool.
 
 | Part | Path | Role |
 | :--- | :--- | :--- |
-| **Desktop (owner)** | `desktop/` | Full local dashboard: Antigravity / Codex usage, pricing catalog, family admin panel, announcements, invite codes |
-| **Family client** | `family/client/` | Portable single-file `.exe` (~5 MB) for members: own usage, family ranking, announcements, one-click self-update |
+| **Desktop (owner)** | `desktop/` | Full local dashboard: Antigravity / Codex / Grok usage, pricing catalog, family admin panel, announcements, invite codes |
+| **Family client** | `family/client/` | Portable single-file `.exe` (~5 MB) for members: own Antigravity and Grok usage, family ranking, announcements, one-click self-update |
 | **Cloud service** | `family/cloud/` | Zero-dependency Python 3.12 + SQLite server: signed sync endpoint, admin dashboard, update mirror |
 
 ## Highlights

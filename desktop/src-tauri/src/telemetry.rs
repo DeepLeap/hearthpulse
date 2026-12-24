@@ -6,6 +6,7 @@ use crate::dsh::{
     detect_dsh_home, parse_dsh_projcache, read_workbuddy_quota, WorkBuddyCliOverlay,
     WorkBuddyQuotaStatus,
 };
+use crate::grok::{resolve_grok_home, GrokScanner};
 use crate::pricing::{normalize_model_id, PricingEngine};
 use chrono::{DateTime, Local, TimeZone, Timelike};
 use regex::Regex;
@@ -33,6 +34,7 @@ pub struct DataPaths {
     pub gravitybox_db: PathBuf,
     pub dsh_home: PathBuf,
     pub dsh_projcache_dir: PathBuf,
+    pub grok_home: PathBuf,
     pub island_bridge_file: PathBuf,
 }
 
@@ -77,6 +79,7 @@ impl DataPaths {
             gravitybox_dir: gb_dir,
             dsh_home,
             dsh_projcache_dir,
+            grok_home: resolve_grok_home(&home),
             island_bridge_file: appdata.join("Yuke").join("agent-pulse-live.json"),
         }
     }
@@ -510,6 +513,9 @@ pub struct TelemetryEngine {
     codex_state_stamp: String,
     codex_state_threads: Vec<CodexStateThread>,
     dsh_cache: HashMap<PathBuf, (String, Option<RawRecord>)>,
+    grok_scanner: GrokScanner,
+    grok_records: Vec<RawRecord>,
+    grok_scan_stamp: String,
     ag_transcript_cache: HashMap<PathBuf, AgTranscriptEntry>,
     ag_summaries_stamp: String,
     ag_titles: HashMap<String, String>,
@@ -598,6 +604,9 @@ impl TelemetryEngine {
             codex_state_stamp: String::new(),
             codex_state_threads: Vec::new(),
             dsh_cache: HashMap::new(),
+            grok_scanner: GrokScanner::new(),
+            grok_records: Vec::new(),
+            grok_scan_stamp: String::new(),
             ag_transcript_cache: HashMap::new(),
             ag_summaries_stamp: String::new(),
             ag_titles: HashMap::new(),
@@ -662,6 +671,8 @@ impl TelemetryEngine {
         self.codex_full_scan_done = false;
         self.codex_state_stamp.clear();
         self.dsh_cache.clear();
+        self.grok_records.clear();
+        self.grok_scan_stamp.clear();
         self.hub_live_stamp.clear();
         self.opencode_live_stamp.clear();
         self.run_journal_cache.clear();
@@ -1203,6 +1214,44 @@ impl TelemetryEngine {
         (records, changed)
     }
 
+    fn load_grok(&mut self, force: bool) -> (Vec<RawRecord>, bool) {
+        let (turns, _) = self.grok_scanner.scan(&self.paths.grok_home);
+        let stamp = format!(
+            "{}:{}",
+            turns.len(),
+            turns.iter().map(|t| t.ts_ms).max().unwrap_or(0)
+        );
+        let changed = force || stamp != self.grok_scan_stamp;
+        if changed {
+            self.grok_records = turns
+                .into_iter()
+                .map(|t| RawRecord {
+                    id: format!("grok:{}:{}", t.session_id, t.turn_number),
+                    ts_ms: t.ts_ms,
+                    date_key: local_date_key(t.ts_ms),
+                    engine: "grok".to_string(),
+                    session_id: t.session_id,
+                    model: t.model,
+                    // 官方价目未单列缓存写入，计入输入后按输入价估算
+                    input_tokens: t.input_tokens.saturating_add(t.cache_write_tokens),
+                    output_tokens: t.output_tokens,
+                    cached_tokens: t.cached_tokens,
+                    cache_write_tokens: 0,
+                    total_tokens: t.total_tokens,
+                    ttft_ms: None,
+                    tps: None,
+                    recorded_cost_usd: t.recorded_cost_usd,
+                    title: "Grok 会话".to_string(),
+                    request_count: t.request_count.max(1),
+                    fixed_bot_id: None,
+                    fixed_bot_name: None,
+                })
+                .collect();
+            self.grok_scan_stamp = stamp;
+        }
+        (self.grok_records.clone(), changed)
+    }
+
     fn load_antigravity_titles(&mut self) -> bool {
         let stamp: String = self
             .paths
@@ -1485,6 +1534,7 @@ impl TelemetryEngine {
         self.load_opencode();
         let (codex, codex_changed) = self.load_codex(force);
         let (dsh_records, dsh_changed) = self.load_dsh(force);
+        let (grok_records, grok_changed) = self.load_grok(force);
         let ag_titles_changed = self.load_antigravity_titles();
         let (ag_native, covered_ag_cids, ag_changed) = self.load_antigravity_transcripts();
         self.load_gravitybox();
@@ -1505,6 +1555,7 @@ impl TelemetryEngine {
             || sess_changed
             || codex_changed
             || dsh_changed
+            || grok_changed
             || ag_changed
             || ag_titles_changed
             || sig != self.analytics_sig
@@ -1525,6 +1576,7 @@ impl TelemetryEngine {
             self.opencode_records.len()
                 + codex.len()
                 + dsh_records.len()
+                + grok_records.len()
                 + ag_native.len()
                 + self.gb_records.len()
                 + 64,
@@ -1536,6 +1588,7 @@ impl TelemetryEngine {
             .iter()
             .chain(codex.iter())
             .chain(dsh_records.iter())
+            .chain(grok_records.iter())
             .chain(ag_native.iter())
             .chain(
                 self.gb_records
@@ -2431,7 +2484,35 @@ impl TelemetryEngine {
             }
         }
 
-        // 4. TaroBird usage.json 兜底（仅对未由原生日志覆盖的引擎生效，避免误跳过无本地明细库的 DeepSeek 等工蜂）
+        // 4. Grok Build 今日 usage.json 回合（只读 Token 账本，不读对话正文）
+        let (grok_today, _) = self.load_grok(false);
+        let mut grok_tot = TodayAggTotals::default();
+        for rec in grok_today.iter().filter(|r| r.date_key == today_key) {
+            let (cost_usd, _) = pricing.estimate_cost_usd(
+                &rec.model,
+                rec.input_tokens,
+                rec.output_tokens,
+                rec.cached_tokens,
+                rec.cache_write_tokens,
+                rec.ts_ms,
+                rec.recorded_cost_usd,
+            );
+            grok_tot.total_tokens += rec.total_tokens;
+            grok_tot.input_tokens += rec.input_tokens;
+            grok_tot.output_tokens += rec.output_tokens;
+            grok_tot.cached_tokens += rec.cached_tokens;
+            grok_tot.total_cost_usd += cost_usd;
+            grok_tot.request_count += rec.request_count;
+        }
+        if grok_tot.total_tokens > 0 {
+            grok_tot.add_to_live(&mut today_all);
+            let b = today_by_bot.entry("ext:grok".to_string()).or_insert((0, 0.0, 0));
+            b.0 += grok_tot.total_tokens;
+            b.1 += grok_tot.total_cost_usd;
+            b.2 += grok_tot.request_count;
+        }
+
+        // 5. TaroBird usage.json 兜底（仅对未由原生日志覆盖的引擎生效，避免误跳过无本地明细库的 DeepSeek 等工蜂）
         let mapped_bots: HashSet<&str> = self.session_to_bot.values().map(|s| s.as_str()).collect();
         for bot in &bots {
             if matches!(bot.engine.as_str(), "opencode" | "codex" | "antigravity")
@@ -3622,6 +3703,9 @@ fn matches_filter(r: &RequestItem, scope: &str, bot_id: &str, min_date: &str) ->
     if scope == "deepseek" && r.engine != "deepseek" {
         return false;
     }
+    if scope == "grok" && r.engine != "grok" {
+        return false;
+    }
     if !bot_id.is_empty() && bot_id != "all" && r.bot_id != bot_id {
         return false;
     }
@@ -4473,6 +4557,7 @@ fn external_label(engine: &str) -> String {
         "codex" => "Codex App（独立）".to_string(),
         "opencode" => "OpenCode（独立）".to_string(),
         "deepseek" => "DeepSeek Harness（独立）".to_string(),
+        "grok" => "Grok Build（独立）".to_string(),
         other => format!("{other}（独立）"),
     }
 }
