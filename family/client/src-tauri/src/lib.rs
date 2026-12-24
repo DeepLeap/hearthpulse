@@ -3,6 +3,7 @@
 mod cloud;
 mod collector;
 mod crypto;
+mod grok;
 mod pricing;
 mod update;
 

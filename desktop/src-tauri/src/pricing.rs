@@ -348,6 +348,9 @@ impl PricingEngine {
         recorded_cost_usd: f64,
     ) -> (f64, bool) {
         let p = self.lookup(model, ts_ms);
+        if recorded_cost_usd > 0.0 && model.to_ascii_lowercase().contains("grok") {
+            return (recorded_cost_usd, false);
+        }
         if !p.matched {
             if recorded_cost_usd > 0.0 {
                 return (recorded_cost_usd, false);
@@ -508,6 +511,12 @@ fn build_extra_defaults() -> HashMap<String, ModelPrice> {
         ("minimax-m3.1-flash", "MiniMax M3.1 Flash", 0.20, 0.80, 0.05, "MiniMax 官方基准"),
         ("qwen4-35b-a3b", "Qwen4 35B A3B", 0.25, 1.00, 0.06, "通义千问 官方基准"),
         ("glm-5.3-flash", "GLM-5.3 Flash", 0.15, 0.60, 0.04, "智谱 GLM 官方基准"),
+        // xAI 官方短上下文标价（USD / 1M）。缓存写入官方页未单列，按输入价估算；有完整 costUsdTicks 时用记录费用。
+        ("grok-4.7", "Grok 4.7", 2.0, 6.0, 0.50, "xAI 官方基准"),
+        ("grok-4.7-fast", "Grok 4.7 Fast", 4.0, 12.0, 1.0, "xAI Grok Build Fast 标价"),
+        ("grok-4.6", "Grok 4.6", 2.0, 6.0, 0.50, "xAI 官方基准"),
+        ("grok-4.5", "Grok 4.5", 2.0, 6.0, 0.30, "xAI 官方基准"),
+        ("grok-4.3", "Grok 4.3", 1.25, 2.50, 0.20, "xAI 官方基准"),
     ];
     let mut map = HashMap::new();
     for (k, name, inp, out, cache, plat) in rows {
@@ -562,6 +571,10 @@ fn infer_family_price(norm: &str) -> ModelPrice {
         (0.40, 1.60, 0.10, "OpenAI 同族自动匹配")
     } else if norm.contains("gpt") || norm.contains("codex") || norm.starts_with("o3") || norm.starts_with("o4") {
         (2.0, 12.0, 0.20, "OpenAI / Codex 同族自动匹配")
+    } else if norm.contains("grok") && norm.contains("fast") {
+        (4.0, 12.0, 1.0, "xAI Grok 同族自动匹配")
+    } else if norm.contains("grok") {
+        (2.0, 6.0, 0.50, "xAI Grok 同族自动匹配")
     } else {
         (1.0, 4.0, 0.10, "通用模型同族自动匹配")
     };

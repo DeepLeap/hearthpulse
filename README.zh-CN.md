@@ -16,12 +16,12 @@
 
 ## 这是什么
 
-几个人共用一份 AI 订阅（比如 Google AI Ultra 家庭组）时，谁把 5 小时额度或周额度用光了，往往说不清。HearthPulse 读取每台电脑本地的 Antigravity 日志，把 Token 用量折算成额度百分比，**只把汇总数字**同步到一个自托管的小型云端服务。
+几个人共用一份 AI 订阅（比如 Google AI Ultra 家庭组）时，谁把 5 小时额度或周额度用光了，往往说不清。HearthPulse 读取每台电脑本地的 Antigravity 日志，把 Token 用量折算成额度百分比，**只把汇总数字**同步到一个自托管的小型云端服务。家庭版和本地版还会读取本机 Grok Build 会话里的 `usage.json`，只统计 Token 与记录费用，不把 Grok 用量计入这份共享额度池。
 
 | 组成 | 目录 | 作用 |
 | :--- | :--- | :--- |
-| **本地版（管理员）** | `desktop/` | 完整本地看板：Antigravity / Codex 用量、模型单价、家庭组管理、发布公告、生成邀请码 |
-| **家庭版（成员）** | `family/client/` | 约 5 MB 的单文件免安装 exe：自己的用量、全家排行、公告、一键更新 |
+| **本地版（管理员）** | `desktop/` | 完整本地看板：Antigravity / Codex / Grok 用量、模型单价、家庭组管理、发布公告、生成邀请码 |
+| **家庭版（成员）** | `family/client/` | 约 5 MB 的单文件免安装 exe：自己的 Antigravity 与 Grok 用量、全家排行、公告、一键更新 |
 | **云端服务** | `family/cloud/` | 零依赖 Python 3.12 + SQLite：签名同步接口、管理网页、更新镜像 |
 
 ## 主要特性
